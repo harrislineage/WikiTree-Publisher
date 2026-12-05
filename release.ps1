@@ -225,8 +225,26 @@ Write-Host "CDN commit: $commit"
 Write-Host "All startup scripts verified."
 Write-Host "Loader integrity hashes synchronized."
 Write-Host "GitHub repository updated."
-Write-Host "`nDeploy the updated application to the Apps Server."
-Write-Host "Upload JavaScript first, then index.html."
-Write-Host "Preserve exact file bytes during transfer."
+$deployPath = Join-Path $PSScriptRoot "deploy.ps1"
+
+if (Test-Path -LiteralPath $deployPath) {
+    $confirmation = Read-Host "`nDeploy to Apps Server now? (Y/N)"
+
+    if ($confirmation -eq "Y") {
+        & powershell.exe -NoProfile -File $deployPath
+
+        if ($LASTEXITCODE -ne 0) {
+            throw "GitHub release succeeded, but SFTP deployment failed."
+        }
+
+        Write-Host "`nRELEASE AND DEPLOYMENT COMPLETE" -ForegroundColor Green
+    } else {
+        Write-Host "Deployment skipped." -ForegroundColor Yellow
+    }
+} else {
+    Write-Host "`nLocal deployment script not found."
+    Write-Host "Deploy application files manually."
+    Write-Host "Upload index.html last."
+}
 
 Invoke-Git status --short
