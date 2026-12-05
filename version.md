@@ -1,5 +1,10 @@
 # WikiTree Publisher
 
+## 2.0.2
+
+- Moved all application JavaScript, stylesheets, fonts, and PDF preview worker resources to the pinned GitHub CDN release to prevent WikiTree Apps Server WAF challenges from interrupting application operation.
+- Extended release integrity verification to all application runtime assets.
+
 ## 2.0.1
 
 - Added diagnostic logging for application initialization, profile retrieval, font loading, and publication generation.

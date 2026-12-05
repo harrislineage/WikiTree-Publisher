@@ -47,7 +47,9 @@
   function path(id, style = 'normal') {
     const family = get(id);
 
-    return 'vendor/fonts/' + family.id + '/' + filename(family.id, style);
+    return window.PublisherAssets.url(
+      'vendor/fonts/' + family.id + '/' + filename(family.id, style)
+    );
   }
 
   function pdfName(id) {

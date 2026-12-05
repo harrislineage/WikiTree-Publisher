@@ -8,7 +8,7 @@ const preview = (() => {
     if (!previewLibrary) {
       const pdf = window.pdfjsLib;
       pdf.GlobalWorkerOptions.workerSrc =
-        new URL('vendor/pdfjs-worker.js', window.location.href).href;
+        window.PublisherAssets.url('vendor/pdfjs-worker.js');
       previewLibrary = Promise.resolve(pdf);
     }
     return previewLibrary;

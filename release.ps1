@@ -225,14 +225,43 @@ $base = "https://cdn.jsdelivr.net/gh/harrislineage/WikiTree-Publisher@$commit"
 Write-Host "`nVerifying CDN files..." -ForegroundColor Cyan
 Write-Host "Commit: $commit"
 
+$runtimeFiles = @(
+    Invoke-Git ls-files -- css js vendor
+)
+
+if ($runtimeFiles.Count -eq 0) {
+    throw "No runtime assets found."
+}
+
+foreach ($entry in $scripts) {
+    if ($entry.path -notin $runtimeFiles) {
+        throw "Startup script missing from runtime assets: $($entry.path)"
+    }
+}
+
+foreach ($requiredAsset in @(
+    "css/fonts.css",
+    "vendor/pdfjs-worker.js"
+)) {
+    if ($requiredAsset -notin $runtimeFiles) {
+        throw "Required runtime asset missing: $requiredAsset"
+    }
+}
+
+Write-Host "Runtime assets to verify: $($runtimeFiles.Count)"
+
 $temp = [System.IO.Path]::GetTempFileName()
 $sha = [System.Security.Cryptography.SHA384]::Create()
-$entries = @()
+$assetHashes = @{}
 
 try {
-    foreach ($entry in $scripts) {
-        $file = $entry.path
+    foreach ($file in $runtimeFiles) {
         $localPath = Join-Path $PSScriptRoot $file
+
+        if (-not (Test-Path -LiteralPath $localPath -PathType Leaf)) {
+            throw "Missing runtime asset: $file"
+        }
+
         $localBytes = [System.IO.File]::ReadAllBytes($localPath)
         $localHash = [Convert]::ToBase64String(
             $sha.ComputeHash($localBytes)
@@ -273,10 +302,7 @@ try {
             throw "CDN verification failed: $file. Do not deploy."
         }
 
-        $entries += [ordered]@{
-            path      = $file
-            integrity = "sha384-$localHash"
-        }
+        $assetHashes[$file] = "sha384-$localHash"
 
         Write-Host "PASS: $file" -ForegroundColor Green
     }
@@ -285,6 +311,15 @@ finally {
     $sha.Dispose()
     Remove-Item -LiteralPath $temp -Force
 }
+
+$entries = @(
+    foreach ($entry in $scripts) {
+        [ordered]@{
+            path      = $entry.path
+            integrity = $assetHashes[$entry.path]
+        }
+    }
+)
 
 $manifest = ConvertTo-Json -InputObject $entries -Depth 4
 
@@ -350,7 +385,7 @@ Invoke-Git add -- index.html
 $diffStatus = $LASTEXITCODE
 
 if ($diffStatus -eq 1) {
-    Invoke-Git commit -m "Synchronize CDN fallback and integrity hashes"
+    Invoke-Git commit -m "Synchronize CDN release and integrity hashes"
     Invoke-Git push origin main
 }
 elseif ($diffStatus -ne 0) {
@@ -359,9 +394,10 @@ elseif ($diffStatus -ne 0) {
 
 Write-Host "`nRELEASE COMPLETE" -ForegroundColor Green
 Write-Host "CDN commit: $commit"
-Write-Host "All startup scripts verified."
+Write-Host "All $($runtimeFiles.Count) runtime assets verified."
 Write-Host "Loader integrity hashes synchronized."
 Write-Host "GitHub repository updated."
+
 $deployPath = Join-Path $PSScriptRoot "deploy.ps1"
 
 if (Test-Path -LiteralPath $deployPath) {
