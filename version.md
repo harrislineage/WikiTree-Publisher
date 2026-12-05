@@ -1,5 +1,10 @@
 # WikiTree Publisher
 
+## 2.0.3
+
+- Improved Ahnentafel handling of pedigree collapse by cross-referencing repeated ancestors rather than duplicating their complete ancestral branches.
+- Corrected excessive memory consumption during Ahnentafel publication generation caused by repeated ancestral branch expansion.
+
 ## 2.0.2
 
 - Moved all application JavaScript, stylesheets, fonts, and PDF preview worker resources to the pinned GitHub CDN release to prevent WikiTree Apps Server WAF challenges from interrupting application operation.
