@@ -42,7 +42,7 @@
             <button type="button" class="btn btn-link btn-sm p-0 text-secondary"
               onclick="document.getElementById('version-history').showModal()"
               aria-label="View Publisher version history">
-              <!-- VERSION-NUMBER-START -->v2.0.2<!-- VERSION-NUMBER-END -->
+              <!-- VERSION-NUMBER-START -->v2.0.3<!-- VERSION-NUMBER-END -->
             </button>
           </div>
           <p class="mb-0">Turn a branch of the shared tree into a family book you can print, share, or edit.</p>
@@ -181,6 +181,14 @@
 
     <div class="p-4 overflow-auto" style="max-height: 65vh;">
       <!-- VERSION-HISTORY-START -->
+      <h3 class="h5">2.0.3</h3>
+      <ul>
+        <li>Improved Ahnentafel handling of pedigree collapse by cross-referencing repeated ancestors rather than duplicating their complete ancestral branches.</li>
+        <li>Corrected excessive memory consumption during Ahnentafel publication generation caused by repeated ancestral branch expansion.</li>
+      </ul>
+
+      <hr>
+
       <h3 class="h5">2.0.2</h3>
       <ul>
         <li>Moved all application JavaScript, stylesheets, fonts, and PDF preview worker resources to the pinned GitHub CDN release to prevent WikiTree Apps Server WAF challenges from interrupting application operation.</li>
@@ -320,7 +328,7 @@
       signIn.hidden = true;
       account.textContent = 'Loading Publisher...';
 
-      const cdnBase = 'https://cdn.jsdelivr.net/gh/harrislineage/WikiTree-Publisher@99d15638cc64b0b41e7a4184c60332f0c165b27b';
+      const cdnBase = 'https://cdn.jsdelivr.net/gh/harrislineage/WikiTree-Publisher@ed1635bc61ce4ed5dafa3234bf49fb5e18b81042';
 
       window.PublisherAssets = Object.freeze({
         base: cdnBase,
@@ -417,7 +425,7 @@
   },
   {
     "path": "js/book.js",
-    "integrity": "sha384-HEBa7EkwVz+vgqBihmCBF3PEpr48lmcOoylynueIBri4jn+A8dSv6ww0pDmMoeAZ"
+    "integrity": "sha384-Qh6B/KtXfg55LWSv/74JeYGrE6A5FpRgEEHEvQnDKWKIYL0R5ZQw2d+qt3kyb88J"
   },
   {
     "path": "js/preview.js",
