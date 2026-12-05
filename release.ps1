@@ -18,6 +18,138 @@ $encoding = [System.Text.UTF8Encoding]::new($false)
 $indexPath = Join-Path $PSScriptRoot "index.html"
 $html = [System.IO.File]::ReadAllText($indexPath)
 
+$versionPath = Join-Path $PSScriptRoot "version.md"
+
+if (-not (Test-Path -LiteralPath $versionPath -PathType Leaf)) {
+    throw "Missing version.md."
+}
+
+$versionMarkdown = [System.IO.File]::ReadAllText($versionPath)
+
+$versionMatch = [regex]::Match(
+    $versionMarkdown,
+    '(?m)^##[ \t]+(\d+\.\d+\.\d+)\b'
+)
+
+if (-not $versionMatch.Success) {
+    throw "Could not identify the current version in version.md."
+}
+
+$version = $versionMatch.Groups[1].Value
+
+$history = [System.Collections.Generic.List[string]]::new()
+$listOpen = $false
+$firstVersion = $true
+
+function Convert-VersionText {
+    param([string]$Text)
+
+    $encoded = [System.Net.WebUtility]::HtmlEncode($Text)
+
+    return [regex]::Replace(
+        $encoded,
+        '\[([^\]]+)\]\((https?://[^)\s]+)\)',
+        '<a href="$2" target="_blank" rel="noopener noreferrer">$1</a>'
+    )
+}
+
+foreach ($line in ($versionMarkdown -split '\r?\n')) {
+    $line = $line.Trim()
+
+    if ($line -match '^##\s+(.+)$') {
+        $heading = $Matches[1]
+
+        if ($listOpen) {
+            $history.Add('      </ul>')
+            $listOpen = $false
+        }
+
+        if (-not $firstVersion) {
+            $history.Add('')
+            $history.Add('      <hr>')
+            $history.Add('')
+        }
+
+        $heading = Convert-VersionText $heading
+
+        $history.Add(
+            '      <h3 class="h5">' + $heading + '</h3>'
+        )
+
+        $firstVersion = $false
+
+    }
+    elseif ($line -match '^-\s+(.+)$') {
+        $item = Convert-VersionText $Matches[1]
+
+        if ($firstVersion) {
+            throw "Version history contains an entry before a version heading."
+        }
+
+        if (-not $listOpen) {
+            $history.Add('      <ul>')
+            $listOpen = $true
+        }
+
+        $history.Add('        <li>' + $item + '</li>')
+
+    }
+    elseif ($line -ne '' -and $line -notmatch '^#\s+') {
+        throw "Unsupported version.md content: $line"
+    }
+}
+
+if ($listOpen) {
+    $history.Add('      </ul>')
+}
+
+$historyPattern = [regex]::new(
+    '(?s)(<!-- VERSION-HISTORY-START -->).*?(<!-- VERSION-HISTORY-END -->)'
+)
+
+$versionPattern = [regex]::new(
+    '(?s)(<!-- VERSION-NUMBER-START -->).*?(<!-- VERSION-NUMBER-END -->)'
+)
+
+if ($historyPattern.Matches($html).Count -ne 1) {
+    throw "Could not identify the version history markers."
+}
+
+if ($versionPattern.Matches($html).Count -ne 1) {
+    throw "Could not identify the version number markers."
+}
+
+$historyHtml = $history -join "`n"
+
+$html = $historyPattern.Replace(
+    $html,
+    [System.Text.RegularExpressions.MatchEvaluator] {
+        param($match)
+
+        $match.Groups[1].Value +
+        "`n" +
+        $historyHtml +
+        "`n      " +
+        $match.Groups[2].Value
+    },
+    1
+)
+
+$html = $versionPattern.Replace(
+    $html,
+    [System.Text.RegularExpressions.MatchEvaluator] {
+        param($match)
+
+        $match.Groups[1].Value +
+        "v$version" +
+        $match.Groups[2].Value
+    },
+    1
+)
+
+Write-Host "`nVersion: $version" -ForegroundColor Cyan
+Write-Host "Version history generated from version.md." -ForegroundColor Green
+
 $manifestPattern = '(?s)(const scripts\s*=\s*)(\[.*?\])(\s*;)'
 $cdnPattern = "(const cdnBase\s*=\s*')[^']+(')"
 
@@ -34,7 +166,7 @@ if ($cdnRegex.Matches($html).Count -ne 1) {
 
 $scripts = @(
     $manifestRegex.Match($html).Groups[2].Value |
-        ConvertFrom-Json
+    ConvertFrom-Json
 )
 
 if ($scripts.Count -eq 0) {
@@ -80,7 +212,8 @@ $diffStatus = $LASTEXITCODE
 
 if ($diffStatus -eq 1) {
     Invoke-Git commit -m $Message
-} elseif ($diffStatus -ne 0) {
+}
+elseif ($diffStatus -ne 0) {
     throw "Unable to inspect staged changes."
 }
 
@@ -126,7 +259,8 @@ try {
                 }
 
                 Write-Warning "Byte mismatch: $file"
-            } catch {
+            }
+            catch {
                 Write-Warning "CDN request failed: $file"
             }
 
@@ -140,13 +274,14 @@ try {
         }
 
         $entries += [ordered]@{
-            path = $file
+            path      = $file
             integrity = "sha384-$localHash"
         }
 
         Write-Host "PASS: $file" -ForegroundColor Green
     }
-} finally {
+}
+finally {
     $sha.Dispose()
     Remove-Item -LiteralPath $temp -Force
 }
@@ -155,7 +290,7 @@ $manifest = ConvertTo-Json -InputObject $entries -Depth 4
 
 $updated = $cdnRegex.Replace(
     $html,
-    [System.Text.RegularExpressions.MatchEvaluator]{
+    [System.Text.RegularExpressions.MatchEvaluator] {
         param($match)
         $match.Groups[1].Value + $base + $match.Groups[2].Value
     },
@@ -164,7 +299,7 @@ $updated = $cdnRegex.Replace(
 
 $updated = $manifestRegex.Replace(
     $updated,
-    [System.Text.RegularExpressions.MatchEvaluator]{
+    [System.Text.RegularExpressions.MatchEvaluator] {
         param($match)
         $match.Groups[1].Value + $manifest + $match.Groups[3].Value
     },
@@ -198,7 +333,8 @@ try {
     if ($LASTEXITCODE -ne 0) {
         throw "Updated loader failed syntax validation."
     }
-} finally {
+}
+finally {
     Remove-Item -LiteralPath $tempJS -Force
 }
 
@@ -216,7 +352,8 @@ $diffStatus = $LASTEXITCODE
 if ($diffStatus -eq 1) {
     Invoke-Git commit -m "Synchronize CDN fallback and integrity hashes"
     Invoke-Git push origin main
-} elseif ($diffStatus -ne 0) {
+}
+elseif ($diffStatus -ne 0) {
     throw "Unable to inspect loader changes."
 }
 
@@ -238,10 +375,12 @@ if (Test-Path -LiteralPath $deployPath) {
         }
 
         Write-Host "`nRELEASE AND DEPLOYMENT COMPLETE" -ForegroundColor Green
-    } else {
+    }
+    else {
         Write-Host "Deployment skipped." -ForegroundColor Yellow
     }
-} else {
+}
+else {
     Write-Host "`nLocal deployment script not found."
     Write-Host "Deploy application files manually."
     Write-Host "Upload index.html last."

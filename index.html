@@ -40,11 +40,10 @@
         <div>
           <div class="d-flex align-items-baseline flex-wrap gap-2 mb-2">
             <h1 class="mb-0">WikiTree Publisher</h1>
-            <button type="button"
-              class="btn btn-link btn-sm p-0 text-secondary"
+            <button type="button" class="btn btn-link btn-sm p-0 text-secondary"
               onclick="document.getElementById('version-history').showModal()"
               aria-label="View Publisher version history">
-              v2.0.0
+              <!-- VERSION-NUMBER-START -->v2.0.0<!-- VERSION-NUMBER-END -->
             </button>
           </div>
           <p class="mb-0">Turn a branch of the shared tree into a family book you can print, share, or edit.</p>
@@ -171,9 +170,7 @@
       </section>
     </section>
   </main>
-  <dialog id="version-history"
-    class="border rounded shadow p-0"
-    aria-labelledby="version-history-title"
+  <dialog id="version-history" class="border rounded shadow p-0" aria-labelledby="version-history-title"
     style="width: 700px; max-width: calc(100% - 2rem); max-height: 85vh;">
 
     <div class="d-flex align-items-center justify-content-between border-bottom p-3">
@@ -184,105 +181,8 @@
     </div>
 
     <div class="p-4 overflow-auto" style="max-height: 65vh;">
-
-      <h3 class="h5">2.0.0</h3>
-      <ul>
-        <li>Added a Publication Content option to include actual WikiTree profile biographies and sources instead of generated genealogical summaries.</li>
-        <li>Added support for biography images, captions, tables, hyperlinks, and inline citations.</li>
-        <li>Updated profile inclusion to respect the authenticated member's WikiTree access permissions.</li>
-        <li>Removed application-imposed profile count and processing time limits.</li>
-        <li>Improved Word document pagination and page numbering.</li>
-        <li>Simplified the Book Settings interface.</li>
-      </ul>
-
-      <hr>
-
-      <h3 class="h5">1.6.0</h3>
-      <ul>
-        <li>Expanded publication font selection to ten typefaces.</li>
-        <li>Improved PDF and Word cover formatting and publication notice pagination.</li>
-        <li>Improved decorative line rendering in Word documents.</li>
-        <li>Improved pagination handling for person headings.</li>
-        <li>Removed the automatic field-update prompt when opening Word documents.</li>
-        <li>Added a Parent Relationships option for ancestor publications to follow biological parents (the default) or primary parents.</li>
-      </ul>
-
-      <hr>
-
-      <h3 class="h5">1.5.0</h3>
-      <ul>
-        <li>Added Serif (Traditional) and Sans-serif (Modern) font choices. Fixed a font-registration error that could prevent serif PDFs from generating.</li>
-      </ul>
-
-      <hr>
-
-      <h3 class="h5">1.4.4</h3>
-      <ul>
-        <li>Replaced the minified bundle with HTML, separate JavaScript files, and a vendor folder (modules were being trapped by WAF).</li>
-        <li>Deferred PDF and Word libraries until book generation and the preview library until needed.</li>
-      </ul>
-
-      <hr>
-
-      <h3 class="h5">1.4.3</h3>
-      <ul>
-        <li>Made the login button available without waiting for the book tools. Added explicit errors for failed sign-in checks and book tools that could not load.</li>
-      </ul>
-
-      <hr>
-
-      <h3 class="h5">1.4.2</h3>
-      <ul>
-        <li>Started each generation heading on a new page in Register and Modified Register books. Children listed only with their parents stayed there, without extra blank pages.</li>
-      </ul>
-
-      <hr>
-
-      <h3 class="h5">1.4.1</h3>
-      <ul>
-        <li>Fixed the contents in Register and Modified Register books when the final generation appeared only in its parents' child lists. The contents now point to the page where those children first appear.</li>
-      </ul>
-
-      <hr>
-
-      <h3 class="h5">1.4.0</h3>
-      <ul>
-        <li>Replaced large WikiTree API requests with smaller batches. Removed the fixed generation cap: leave the field blank for all available generations.</li>
-        <li>Added cancellation and clear errors for books that exceed export limits, rather than producing a partial book.</li>
-      </ul>
-
-      <hr>
-
-      <h3 class="h5">1.3.0</h3>
-      <ul>
-        <li>Replaced the living-profile checkbox with a privacy notice. Books use information available to the signed-in WikiTree API session, with Unlisted profiles excluded.</li>
-      </ul>
-
-      <hr>
-
-      <h3 class="h5">1.2.0</h3>
-      <ul>
-        <li>Redesigned the cover and added a bottom-aligned publication notice, book-title footers, and page numbering that starts with the genealogy pages.</li>
-        <li>Added format-specific contents, a List of Charts, and an Index of People.</li>
-        <li>Revised the NEHGS Register layout with family sketches, small-cap names, superscript lineage, and separate columns for child numbers.</li>
-      </ul>
-
-      <hr>
-
-      <h3 class="h5">1.1.0</h3>
-      <ul>
-        <li>Added a cover, an About WikiTree page, and an in-app PDF preview.</li>
-        <li>Fixed an error with extra blank pages in pedigree exports.</li>
-      </ul>
-
-      <hr>
-
-      <h3 class="h5">1.0.0</h3>
-      <ul>
-        <li>First Publisher build. Generate a print-ready PDF or editable Word book from an ancestor or descendant branch using signed-in WikiTree account.</li>
-        <li>Included Ahnentafel, Pedigree, Register (NEHGS), Modified Register (NGSQ), Henry, and d'Aboville.</li>
-      </ul>
-
+      <!-- VERSION-HISTORY-START -->
+      <!-- VERSION-HISTORY-END -->
     </div>
 
     <div class="border-top p-3 text-end">
@@ -308,68 +208,107 @@
 
       const cdnBase = 'https://cdn.jsdelivr.net/gh/harrislineage/WikiTree-Publisher@4d273f3f92945696cfb769f948243f8197cf0dbc';
 
+      const diagnosticSession = crypto.randomUUID();
+      const diagnosticStart = performance.now();
+      let diagnosticCount = 0;
+
+      function diagnostic(event, details = {}) {
+        try {
+          if (diagnosticCount >= 200) return;
+          diagnosticCount++;
+
+          const payload = {
+            ...details,
+            session: diagnosticSession,
+            version: cdnBase.split('@').pop(),
+            event,
+            browser: navigator.userAgent,
+            duration: Math.round(performance.now() - diagnosticStart)
+          };
+
+          void fetch('https://thinkspacesolutions.com/publogs/log.php', {
+            method: 'POST',
+            mode: 'no-cors',
+            credentials: 'omit',
+            referrerPolicy: 'no-referrer',
+            keepalive: true,
+            headers: {
+              'Content-Type': 'text/plain'
+            },
+            body: JSON.stringify(payload)
+          }).catch(() => { });
+        } catch (_) {
+          // Suppress any errors to ensure diagnostics do not interrupt Publisher.
+        }
+      }
+
+      window.PublisherDiagnostics = {
+        log: diagnostic
+      };
+
+      diagnostic('startup_started');
       const scripts = [
-  {
-    "path": "vendor/pdfmake.js",
-    "integrity": "sha384-qb9zGSCyZbq6uQPR6nVamzjEHL4dslOoJTxUL3Ti0EbyK5/FMP6CqpVbnWXnRBPv"
-  },
-  {
-    "path": "vendor/docx.js",
-    "integrity": "sha384-D3FLbleEyGZ6Qi3Z7BpduiWIc58TUsY4oPB2wh5C/2hP6JSxRn7TSe3nT5EsKa2U"
-  },
-  {
-    "path": "vendor/pdfjs.js",
-    "integrity": "sha384-jFR6rJ2lCBvIwMES3rAgwjo4cnACNPQ4rqfmnZIFEzUr3c7O/rvi46bCaCABxUCX"
-  },
-  {
-    "path": "js/fonts.js",
-    "integrity": "sha384-+z0FpyYkBPKYX0UN1S9sXsDgbfLDafFgygaIfrHd1CUWyJZ54dhv3SLLFvTq18G+"
-  },
-  {
-    "path": "js/font-picker.js",
-    "integrity": "sha384-LWoW7+MGukUD08ALNIp6QJYLvCO42ch30PZLxOB2KHNGBZ8gRfQdNHs/LCtdm5MF"
-  },
-  {
-    "path": "js/book-layout.js",
-    "integrity": "sha384-eTB88zwbBmpfNv9Lh6FMYIbLOzE/ZjBj6MalcsGpM9bfD3NNFIL7ulS5aSvq9id2"
-  },
-  {
-    "path": "js/pdf-output.js",
-    "integrity": "sha384-zoY51pMGtFiiw3Jly/c3mTWkz0YWBVJDMYEnWfgvcW0YrHm5+I/fdukq4/LJDYxO"
-  },
-  {
-    "path": "js/word-output.js",
-    "integrity": "sha384-eOjHCG8/OtUrsP0hZDvTDVmuejZQ5uXFNVfwOURHC8VMzSgxFBu1dkLnrmxOZrAa"
-  },
-  {
-    "path": "js/export.js",
-    "integrity": "sha384-5goIM3yobGbi1PryYFZquSq0KhuV26NE1SItRBQp1pQvwsfWDHLXdcxCX0PTO2A/"
-  },
-  {
-    "path": "js/api.js",
-    "integrity": "sha384-0DGZt77bqFlIBMphqbpz38I8+5kE/AIjd7LiZyz3jNLqll5jcMu6Aw/hEox1/ZNQ"
-  },
-  {
-    "path": "js/biography.js",
-    "integrity": "sha384-kWdVP8bRWotXFemDTAlY3+IqcN8/4H6aJUN/xl9DhldHpEWGqbLe5J6wsOqQTH7X"
-  },
-  {
-    "path": "js/book.js",
-    "integrity": "sha384-HEBa7EkwVz+vgqBihmCBF3PEpr48lmcOoylynueIBri4jn+A8dSv6ww0pDmMoeAZ"
-  },
-  {
-    "path": "js/preview.js",
-    "integrity": "sha384-cTMram4Ok+sVKvesGZARYO9I7acX6sDs2kjzeSSg2PNj9yK5O6bdXjqTmT9WJ15g"
-  },
-  {
-    "path": "js/main.js",
-    "integrity": "sha384-pNAfN/IrMwgDt+v6wJ5f32c/HxgfgpQlWGtjyvgsKINHuLPH1PoBi5NwS7gJoxi3"
-  },
-  {
-    "path": "js/startup.js",
-    "integrity": "sha384-ejaa6V+RmZkMMMZLYAXZ1m+NJaX0jL+H10d+KpCh6nD2SERIYAdTr38lUTwzPbPD"
-  }
-];
+        {
+          "path": "vendor/pdfmake.js",
+          "integrity": "sha384-qb9zGSCyZbq6uQPR6nVamzjEHL4dslOoJTxUL3Ti0EbyK5/FMP6CqpVbnWXnRBPv"
+        },
+        {
+          "path": "vendor/docx.js",
+          "integrity": "sha384-D3FLbleEyGZ6Qi3Z7BpduiWIc58TUsY4oPB2wh5C/2hP6JSxRn7TSe3nT5EsKa2U"
+        },
+        {
+          "path": "vendor/pdfjs.js",
+          "integrity": "sha384-jFR6rJ2lCBvIwMES3rAgwjo4cnACNPQ4rqfmnZIFEzUr3c7O/rvi46bCaCABxUCX"
+        },
+        {
+          "path": "js/fonts.js",
+          "integrity": "sha384-+z0FpyYkBPKYX0UN1S9sXsDgbfLDafFgygaIfrHd1CUWyJZ54dhv3SLLFvTq18G+"
+        },
+        {
+          "path": "js/font-picker.js",
+          "integrity": "sha384-LWoW7+MGukUD08ALNIp6QJYLvCO42ch30PZLxOB2KHNGBZ8gRfQdNHs/LCtdm5MF"
+        },
+        {
+          "path": "js/book-layout.js",
+          "integrity": "sha384-eTB88zwbBmpfNv9Lh6FMYIbLOzE/ZjBj6MalcsGpM9bfD3NNFIL7ulS5aSvq9id2"
+        },
+        {
+          "path": "js/pdf-output.js",
+          "integrity": "sha384-zoY51pMGtFiiw3Jly/c3mTWkz0YWBVJDMYEnWfgvcW0YrHm5+I/fdukq4/LJDYxO"
+        },
+        {
+          "path": "js/word-output.js",
+          "integrity": "sha384-eOjHCG8/OtUrsP0hZDvTDVmuejZQ5uXFNVfwOURHC8VMzSgxFBu1dkLnrmxOZrAa"
+        },
+        {
+          "path": "js/export.js",
+          "integrity": "sha384-5goIM3yobGbi1PryYFZquSq0KhuV26NE1SItRBQp1pQvwsfWDHLXdcxCX0PTO2A/"
+        },
+        {
+          "path": "js/api.js",
+          "integrity": "sha384-0DGZt77bqFlIBMphqbpz38I8+5kE/AIjd7LiZyz3jNLqll5jcMu6Aw/hEox1/ZNQ"
+        },
+        {
+          "path": "js/biography.js",
+          "integrity": "sha384-kWdVP8bRWotXFemDTAlY3+IqcN8/4H6aJUN/xl9DhldHpEWGqbLe5J6wsOqQTH7X"
+        },
+        {
+          "path": "js/book.js",
+          "integrity": "sha384-HEBa7EkwVz+vgqBihmCBF3PEpr48lmcOoylynueIBri4jn+A8dSv6ww0pDmMoeAZ"
+        },
+        {
+          "path": "js/preview.js",
+          "integrity": "sha384-cTMram4Ok+sVKvesGZARYO9I7acX6sDs2kjzeSSg2PNj9yK5O6bdXjqTmT9WJ15g"
+        },
+        {
+          "path": "js/main.js",
+          "integrity": "sha384-pNAfN/IrMwgDt+v6wJ5f32c/HxgfgpQlWGtjyvgsKINHuLPH1PoBi5NwS7gJoxi3"
+        },
+        {
+          "path": "js/startup.js",
+          "integrity": "sha384-ejaa6V+RmZkMMMZLYAXZ1m+NJaX0jL+H10d+KpCh6nD2SERIYAdTr38lUTwzPbPD"
+        }
+      ];
 
       function loadScript(url, integrity, external) {
         return new Promise((resolve, reject) => {
@@ -402,11 +341,27 @@
             false
           );
         } catch {
-          await loadScript(
-            cdnBase + '/' + entry.path,
-            entry.integrity,
-            true
-          );
+          diagnostic('local_script_failed', {
+            resource: entry.path
+          });
+
+          try {
+            await loadScript(
+              cdnBase + '/' + entry.path,
+              entry.integrity,
+              true
+            );
+
+            diagnostic('cdn_fallback_success', {
+              resource: entry.path
+            });
+          } catch (error) {
+            diagnostic('cdn_fallback_failed', {
+              resource: entry.path
+            });
+
+            throw error;
+          }
         }
       }
 
@@ -422,7 +377,14 @@
           throw new Error('Publisher startup failed.');
         }
 
+        diagnostic('startup_success');
+
       } catch (error) {
+        diagnostic('startup_failed', {
+          resource: current,
+          errorName: error.name
+        });
+
         signIn.hidden = true;
         account.textContent = 'Publisher could not initialize.';
 

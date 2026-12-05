@@ -1,5 +1,12 @@
 # WikiTree Publisher
 
+## 2.0.1
+
+- Added diagnostic logging for application initialization, profile retrieval, font loading, and publication generation.
+- Added automatic CDN fallback for application scripts that cannot be loaded from the WikiTree Apps Server.
+- Added integrity verification for application scripts.
+- Automated synchronization of the application version number and version history during releases.
+
 ## 2.0.0
 
 - Added an option to include actual WikiTree profile biographies and sources instead of generated genealogical summaries.

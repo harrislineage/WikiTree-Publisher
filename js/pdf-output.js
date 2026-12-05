@@ -11,7 +11,21 @@
   async function loadFont(id) {
     const family = fonts.get(id);
 
+    function report(event, details = {}) {
+      try {
+        window.PublisherDiagnostics?.log(event, {
+          stage: 'font_loading',
+          font: family.id,
+          ...details
+        });
+      } catch (_) {
+        // Diagnostics must never interrupt font loading.
+      }
+    }
+
     if (!loadedFonts.has(family.id)) {
+      report('font_family_started');
+
       const pending = (async () => {
         const vfs = {};
         const mapping = {};
@@ -21,48 +35,133 @@
             const url = fonts.path(family.id, style);
             const filename = family.id + '-' + fonts.filename(family.id, style);
 
-            const response = await fetch(url);
+            report('font_fetch_started', {
+              resource: url
+            });
+
+            let response;
+
+            try {
+              response = await fetch(url);
+            } catch (error) {
+              report('font_fetch_failed', {
+                resource: url,
+                errorCode: 'FONT_NETWORK_ERROR',
+                errorName: error?.name || 'UnknownError'
+              });
+
+              throw error;
+            }
+
+            report('font_http_response', {
+              resource: url,
+              status: response.status
+            });
 
             if (!response.ok) {
+              report('font_fetch_failed', {
+                resource: url,
+                status: response.status,
+                errorCode: 'FONT_HTTP_ERROR'
+              });
+
               throw new Error(
                 'Unable to load font: ' + url + ' (HTTP ' + response.status + ')'
               );
             }
 
-            const bytes = new Uint8Array(await response.arrayBuffer());
+            let bytes;
+
+            try {
+              bytes = new Uint8Array(await response.arrayBuffer());
+            } catch (error) {
+              report('font_read_failed', {
+                resource: url,
+                errorCode: 'FONT_READ_ERROR',
+                errorName: error?.name || 'UnknownError'
+              });
+
+              throw error;
+            }
 
             const signature = String.fromCharCode(...bytes.subarray(0, 4));
+
             const isTTF = bytes[0] === 0 && bytes[1] === 1 &&
-                          bytes[2] === 0 && bytes[3] === 0;
+              bytes[2] === 0 && bytes[3] === 0;
 
             if (!isTTF && signature !== 'OTTO') {
+              report('font_validation_failed', {
+                resource: url,
+                status: response.status,
+                errorCode: 'INVALID_FONT_SIGNATURE',
+                message: 'Bytes: ' + bytes.length +
+                  '; Content-Type: ' +
+                  (response.headers.get('content-type') || 'unknown') +
+                  '; WAF: ' +
+                  (response.headers.get('x-amzn-waf-action') || 'none')
+              });
+
               throw new Error('Invalid font response: ' + url);
             }
 
-            let binary = '';
+            report('font_validation_success', {
+              resource: url,
+              message: 'Bytes: ' + bytes.length
+            });
 
-            for (let i = 0; i < bytes.length; i += 8192) {
-              binary += String.fromCharCode(
-                ...bytes.subarray(i, i + 8192)
-              );
+            try {
+              let binary = '';
+
+              for (let i = 0; i < bytes.length; i += 8192) {
+                binary += String.fromCharCode(
+                  ...bytes.subarray(i, i + 8192)
+                );
+              }
+
+              vfs[filename] = btoa(binary);
+              mapping[style] = filename;
+
+            } catch (error) {
+              report('font_encoding_failed', {
+                resource: url,
+                errorCode: 'FONT_ENCODING_ERROR',
+                errorName: error?.name || 'UnknownError'
+              });
+
+              throw error;
             }
-
-            vfs[filename] = btoa(binary);
-            mapping[style] = filename;
           })
         );
 
-        pdfMake.addVirtualFileSystem(vfs);
-        pdfMake.addFonts({ [fonts.pdfName(family.id)]: mapping });
+        try {
+          pdfMake.addVirtualFileSystem(vfs);
+          pdfMake.addFonts({ [fonts.pdfName(family.id)]: mapping });
+
+          report('font_registration_success');
+
+        } catch (error) {
+          report('font_registration_failed', {
+            errorCode: 'FONT_REGISTRATION_ERROR',
+            errorName: error?.name || 'UnknownError'
+          });
+
+          throw error;
+        }
       })();
 
       loadedFonts.set(family.id, pending);
+
+    } else {
+      report('font_cache_hit');
     }
 
     try {
       await loadedFonts.get(family.id);
     } catch (error) {
       loadedFonts.delete(family.id);
+
+      report('font_family_failed');
+
       throw error;
     }
   }
@@ -502,7 +601,7 @@
     const isHeading = block =>
       block?.type === 'p' &&
       ['heading', 'subheading', 'bioHeading',
-       'registerKidsIntro', 'label'].includes(block.style);
+        'registerKidsIntro', 'label'].includes(block.style);
 
     let pages;
 
@@ -529,7 +628,7 @@
         let next = i + 1;
 
         while (next < data.blocks.length &&
-               isHeading(data.blocks[next])) {
+          isHeading(data.blocks[next])) {
           next++;
         }
 
@@ -540,8 +639,8 @@
           const contentPage = positions.get(content.id);
 
           if (headingPage && contentPage &&
-              contentPage > headingPage &&
-              !headingBreaks.has(first.id)) {
+            contentPage > headingPage &&
+            !headingBreaks.has(first.id)) {
             headingBreaks.add(first.id);
             changed = true;
             break;
