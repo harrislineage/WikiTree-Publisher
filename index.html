@@ -1,0 +1,402 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <title>WikiTree Publisher</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
+  <link rel="stylesheet"
+    href="https://fonts.googleapis.com/css2?family=Open+Sans:ital,wght@0,300..800;1,300..800&amp;family=Roboto:ital,wght@0,400;0,700;1,400;1,700&amp;display=swap">
+  <link rel="stylesheet"
+    href="https://fonts.googleapis.com/css2?family=Roboto+Mono:ital,wght@0,100..700;1,100..700&amp;display=swap">
+  <link rel="stylesheet" href="https://www.wikitree.com/css/wt-vars.css">
+  <link rel="stylesheet" href="https://www.wikitree.com/css/wt-fonts.css">
+  <link rel="stylesheet" href="https://www.wikitree.com/css/wt-opensans.css">
+  <link rel="stylesheet" href="https://www.wikitree.com/css/wt-examples.css">
+  <link rel="stylesheet" href="https://www.wikitree.com/css/wt-forms.css">
+  <link rel="stylesheet" href="https://www.wikitree.com/css/wt-buttons.css">
+  <link rel="stylesheet" href="https://www.wikitree.com/css/wt-links.css">
+  <link rel="stylesheet" href="https://www.wikitree.com/css/wt-icons.css">
+  <link rel="stylesheet" href="https://www.wikitree.com/css/wt-navigation.css">
+  <link rel="stylesheet" href="https://www.wikitree.com/css/wt-header.css">
+  <link rel="stylesheet" href="https://www.wikitree.com/css/wt-footer.css">
+  <link rel="stylesheet" href="https://www.wikitree.com/css/wt-components.css">
+  <link rel="stylesheet" href="https://www.wikitree.com/css/wt-content.css">
+  <link rel="stylesheet" href="https://www.wikitree.com/css/wt-tree.css">
+  <link rel="stylesheet" href="https://www.wikitree.com/css/wt-avatars.css">
+  <link rel="stylesheet" href="https://www.wikitree.com/css/wt-privacy.css">
+  <link rel="stylesheet" href="https://www.wikitree.com/css/wt-comments.css">
+  <link rel="stylesheet" href="https://www.wikitree.com/css/wt-stylesheet.css">
+  <link rel="stylesheet" href="css/fonts.css">
+</head>
+
+<body>
+  <main class="container py-4 py-lg-5" id="main">
+    <header class="mb-4 border-bottom rounded p-3 p-md-4">
+      <div class="d-flex align-items-start gap-3">
+        <img src="https://www.wikitree.com/images/icons/icon-pedigree.svg" alt="" class="mt-2" width="32" height="32">
+        <div>
+          <div class="d-flex align-items-baseline flex-wrap gap-2 mb-2">
+            <h1 class="mb-0">WikiTree Publisher</h1>
+            <button type="button"
+              class="btn btn-link btn-sm p-0 text-secondary"
+              onclick="document.getElementById('version-history').showModal()"
+              aria-label="View Publisher version history">
+              v2.0.0
+            </button>
+          </div>
+          <p class="mb-0">Turn a branch of the shared tree into a family book you can print, share, or edit.</p>
+        </div>
+      </div>
+    </header>
+    <div class="row g-4">
+      <section class="col-12 col-lg-8" aria-label="Build your book">
+        <div class="p-3 p-md-4 border rounded">
+          <section aria-label="WikiTree sign-in" class="mb-4">
+            <p id="account" class="mb-2">Log in to use the profiles your WikiTree account can access.</p>
+            <a id="sign-in" class="btn btn-primary"
+              href="https://api.wikitree.com/api.php?action=clientLogin&amp;appId=WikiTreePublisher&amp;returnURL=https%3A%2F%2Fapps.wikitree.com%2Fapps%2Fharris5439%2FPublisher%2F">Log
+              In to WikiTree</a>
+            <a id="sign-out" class="small" hidden>Log out of the WikiTree API</a>
+          </section>
+          <div id="startup-error" role="alert" class="alert alert-danger mb-3" hidden></div>
+          <form id="book-form" hidden>
+            <fieldset id="controls">
+              <legend>Book Settings</legend>
+              <div class="row align-items-center mb-3">
+                <label for="profile-key" class="col-12 col-md-4 col-form-label">Starting Profile</label>
+                <div class="col-12 col-md-8">
+                  <input id="profile-key" name="profile" class="form-control" type="text" required maxlength="250"
+                    autocapitalize="off" spellcheck="false" placeholder="WikiTree ID or profile link"
+                    aria-label="Starting profile: WikiTree ID or profile link">
+                </div>
+              </div>
+
+              <div class="row g-3 mb-3">
+                <div class="col-12 col-md-4">
+                  <label for="direction" class="form-label">Direction</label>
+                  <select id="direction" name="direction" class="form-select">
+                    <option value="ancestors">Ancestors</option>
+                    <option value="descendants">Descendants</option>
+                  </select>
+                </div>
+                <div class="col-12 col-md-5">
+                  <label for="format" class="form-label">Book format</label>
+                  <select id="format" name="format" class="form-select" required></select>
+                </div>
+                <div class="col-12 col-md-3">
+                  <label for="generations" class="form-label">Generations</label>
+                  <input id="generations" name="generations" class="form-control" type="number" min="1" step="1"
+                    value="4" placeholder="All available" aria-describedby="generation-help">
+                </div>
+                <div class="form-text col-12 mt-2" id="generation-help"></div>
+              </div>
+
+              <div id="parent-relationships" class="row align-items-center mb-3">
+                <label for="parent-mode" class="col-12 col-md-4 col-form-label">Parent Relationships</label>
+                <div class="col-12 col-md-8">
+                  <select id="parent-mode" name="parent-mode" class="form-select">
+                    <option value="biological" selected>Biological Parents</option>
+                    <option value="primary">Primary Parents (as displayed on WikiTree)</option>
+                  </select>
+                </div>
+              </div>
+
+              <div id="publication-content-options" class="row align-items-center mb-3">
+                <label for="publication-content" class="col-12 col-md-4 col-form-label">Publication Content</label>
+                <div class="col-12 col-md-8">
+                  <select id="publication-content" name="publication-content" class="form-select">
+                    <option value="summaries" selected>Generated Summaries</option>
+                    <option value="biographies">WikiTree Biographies &amp; Sources</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="row align-items-center mb-3">
+                <label for="publication-font" class="col-12 col-md-4 col-form-label">Publication Font</label>
+                <div class="col-12 col-md-8">
+                  <select id="publication-font" name="publication-font" class="form-select">
+                    <option value="serif">Serif (Traditional)</option>
+                    <option value="sans">Sans-serif (Modern)</option>
+                  </select>
+                </div>
+              </div>
+
+              <p id="sharing-notice" class="small mb-3">This publication may contain private information accessible to
+                you as a WikiTree member. Please review its contents before sharing or distributing it.</p>
+              <button class="btn btn-primary" type="submit" aria-describedby="sharing-notice">Generate Book</button>
+            </fieldset>
+            <button class="btn btn-secondary mt-3" id="cancel-book" type="button" hidden>Cancel</button>
+          </form>
+          <div id="status" role="status" class="mt-2"></div>
+          <div id="error" role="alert" class="alert alert-danger mt-3 mb-0" hidden></div>
+        </div>
+      </section>
+      <aside class="col-12 col-lg-4">
+        <div class="p-3 p-md-4 bg-light border rounded h-100">
+          <h2 class="h4">Publication Types</h2>
+          <dl class="mb-0">
+            <dt>Ancestors</dt>
+            <dd>Document a person's ancestry through successive generations of parents and grandparents.</dd>
+            <dt>Descendants</dt>
+            <dd>Document a person's descendants through successive generations of children and grandchildren.</dd>
+          </dl>
+        </div>
+      </aside>
+    </div>
+    <section id="result" class="mt-4 border rounded p-3 p-md-4" aria-labelledby="result-title" hidden>
+      <header class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-3">
+        <div>
+          <h2 id="result-title" tabindex="-1"></h2>
+        </div>
+        <div class="d-flex align-items-start flex-wrap gap-2">
+          <a id="pdf-download" class="btn btn-primary">Download PDF</a>
+          <a id="word-download" class="btn btn-secondary">Download Word</a>
+        </div>
+      </header>
+      <ul id="notices" hidden></ul>
+      <section id="pdf-preview" aria-label="PDF preview" hidden>
+        <div class="d-flex flex-wrap align-items-center justify-content-center gap-3 p-2 border rounded-top">
+          <button id="preview-prev" class="btn btn-secondary" type="button" disabled>Previous Page</button>
+          <span id="preview-status" class="small" aria-live="polite"></span>
+          <button id="preview-next" class="btn btn-secondary" type="button" disabled>Next Page</button>
+          <a id="preview-fallback" target="_blank" rel="noopener" hidden>Open PDF in a New Tab</a>
+        </div>
+        <div id="preview-stage" class="bg-light border border-top-0 rounded-bottom p-2">
+          <canvas id="preview-canvas" class="d-block mx-auto mw-100 border shadow-sm" role="img"
+            aria-label="PDF preview"></canvas>
+        </div>
+      </section>
+    </section>
+  </main>
+  <dialog id="version-history"
+    class="border rounded shadow p-0"
+    aria-labelledby="version-history-title"
+    style="width: 700px; max-width: calc(100% - 2rem); max-height: 85vh;">
+
+    <div class="d-flex align-items-center justify-content-between border-bottom p-3">
+      <h2 id="version-history-title" class="h5 mb-0">Publisher Version History</h2>
+      <form method="dialog">
+        <button class="btn-close" aria-label="Close"></button>
+      </form>
+    </div>
+
+    <div class="p-4 overflow-auto" style="max-height: 65vh;">
+
+      <h3 class="h5">2.0.0</h3>
+      <ul>
+        <li>Added a Publication Content option to include actual WikiTree profile biographies and sources instead of generated genealogical summaries.</li>
+        <li>Added support for biography images, captions, tables, hyperlinks, and inline citations.</li>
+        <li>Updated profile inclusion to respect the authenticated member's WikiTree access permissions.</li>
+        <li>Removed application-imposed profile count and processing time limits.</li>
+        <li>Improved Word document pagination and page numbering.</li>
+        <li>Simplified the Book Settings interface.</li>
+      </ul>
+
+      <hr>
+
+      <h3 class="h5">1.6.0</h3>
+      <ul>
+        <li>Expanded publication font selection to ten typefaces.</li>
+        <li>Improved PDF and Word cover formatting and publication notice pagination.</li>
+        <li>Improved decorative line rendering in Word documents.</li>
+        <li>Improved pagination handling for person headings.</li>
+        <li>Removed the automatic field-update prompt when opening Word documents.</li>
+        <li>Added a Parent Relationships option for ancestor publications to follow biological parents (the default) or primary parents.</li>
+      </ul>
+
+      <hr>
+
+      <h3 class="h5">1.5.0</h3>
+      <ul>
+        <li>Added Serif (Traditional) and Sans-serif (Modern) font choices. Fixed a font-registration error that could prevent serif PDFs from generating.</li>
+      </ul>
+
+      <hr>
+
+      <h3 class="h5">1.4.4</h3>
+      <ul>
+        <li>Replaced the minified bundle with HTML, separate JavaScript files, and a vendor folder (modules were being trapped by WAF).</li>
+        <li>Deferred PDF and Word libraries until book generation and the preview library until needed.</li>
+      </ul>
+
+      <hr>
+
+      <h3 class="h5">1.4.3</h3>
+      <ul>
+        <li>Made the login button available without waiting for the book tools. Added explicit errors for failed sign-in checks and book tools that could not load.</li>
+      </ul>
+
+      <hr>
+
+      <h3 class="h5">1.4.2</h3>
+      <ul>
+        <li>Started each generation heading on a new page in Register and Modified Register books. Children listed only with their parents stayed there, without extra blank pages.</li>
+      </ul>
+
+      <hr>
+
+      <h3 class="h5">1.4.1</h3>
+      <ul>
+        <li>Fixed the contents in Register and Modified Register books when the final generation appeared only in its parents' child lists. The contents now point to the page where those children first appear.</li>
+      </ul>
+
+      <hr>
+
+      <h3 class="h5">1.4.0</h3>
+      <ul>
+        <li>Replaced large WikiTree API requests with smaller batches. Removed the fixed generation cap: leave the field blank for all available generations.</li>
+        <li>Added cancellation and clear errors for books that exceed export limits, rather than producing a partial book.</li>
+      </ul>
+
+      <hr>
+
+      <h3 class="h5">1.3.0</h3>
+      <ul>
+        <li>Replaced the living-profile checkbox with a privacy notice. Books use information available to the signed-in WikiTree API session, with Unlisted profiles excluded.</li>
+      </ul>
+
+      <hr>
+
+      <h3 class="h5">1.2.0</h3>
+      <ul>
+        <li>Redesigned the cover and added a bottom-aligned publication notice, book-title footers, and page numbering that starts with the genealogy pages.</li>
+        <li>Added format-specific contents, a List of Charts, and an Index of People.</li>
+        <li>Revised the NEHGS Register layout with family sketches, small-cap names, superscript lineage, and separate columns for child numbers.</li>
+      </ul>
+
+      <hr>
+
+      <h3 class="h5">1.1.0</h3>
+      <ul>
+        <li>Added a cover, an About WikiTree page, and an in-app PDF preview.</li>
+        <li>Fixed an error with extra blank pages in pedigree exports.</li>
+      </ul>
+
+      <hr>
+
+      <h3 class="h5">1.0.0</h3>
+      <ul>
+        <li>First Publisher build. Generate a print-ready PDF or editable Word book from an ancestor or descendant branch using signed-in WikiTree account.</li>
+        <li>Included Ahnentafel, Pedigree, Register (NEHGS), Modified Register (NGSQ), Henry, and d'Aboville.</li>
+      </ul>
+
+    </div>
+
+    <div class="border-top p-3 text-end">
+      <form method="dialog">
+        <button class="btn btn-secondary">Close</button>
+      </form>
+    </div>
+
+  </dialog>
+  <noscript>
+    <p class="container">JavaScript is required to generate a book.</p>
+  </noscript>
+  <script>
+    (async function () {
+      'use strict';
+
+      const signIn = document.getElementById('sign-in');
+      const account = document.getElementById('account');
+      const startupError = document.getElementById('startup-error');
+
+      signIn.hidden = true;
+      account.textContent = 'Loading Publisher...';
+
+      const scripts = [
+        'vendor/pdfmake.js',
+        'vendor/docx.js',
+        'vendor/pdfjs.js',
+        'js/fonts.js',
+        'js/font-picker.js',
+        'js/book-layout.js',
+        'js/pdf-output.js',
+        'js/word-output.js',
+        'js/export.js',
+        'js/api.js',
+        'js/biography.js',
+        'js/book.js',
+        'js/preview.js',
+        'js/main.js',
+        'js/startup.js'
+      ];
+
+      const delay = ms => new Promise(resolve => {
+        setTimeout(resolve, ms);
+      });
+
+      function loadScript(path) {
+        return new Promise((resolve, reject) => {
+          const script = document.createElement('script');
+
+          script.src = path;
+          script.async = false;
+
+          script.onload = () => resolve();
+
+          script.onerror = () => {
+            script.remove();
+            reject(new Error('Script failed to load'));
+          };
+
+          document.body.appendChild(script);
+        });
+      }
+
+      async function loadAPI() {
+        for (let attempt = 1; attempt <= 3; attempt++) {
+          try {
+            await loadScript('js/api.js');
+
+            if (typeof api === 'object' &&
+                typeof api.confirmLogin === 'function') {
+              return;
+            }
+          } catch {}
+
+
+          if (attempt < 3) {
+            await delay(attempt * 1000);
+          }
+        }
+
+        throw new Error('js/api.js');
+      }
+
+      let current = '';
+
+      try {
+        for (const path of scripts) {
+          current = path;
+
+          if (path === 'js/api.js') {
+            await loadAPI();
+          } else {
+            await loadScript(path);
+          }
+        }
+
+        if (window.PublisherStartupReady !== true) {
+          throw new Error('js/startup.js');
+        }
+
+      } catch (error) {
+        signIn.hidden = true;
+
+        account.textContent = 'Publisher could not initialize.';
+
+        startupError.textContent =
+          'Publisher could not load ' + current +
+          '. Please reload the page to try again.';
+
+        startupError.hidden = false;
+
+      }
+    })();
+  </script>
+</body>
+
+</html>

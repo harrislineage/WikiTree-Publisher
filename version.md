@@ -1,0 +1,65 @@
+# WikiTree Publisher
+
+## 2.0.0
+
+- Added an option to include actual WikiTree profile biographies and sources instead of generated genealogical summaries.
+- Added support for biography images, captions, tables, hyperlinks, and inline citations.
+- Updated profile inclusion to respect the authenticated member's WikiTree access permissions.
+- Removed application-imposed profile count and processing time limits.
+- Improved Word document pagination and page numbering.
+- Simplified the Book Settings interface.
+
+## 1.6.0
+
+- Expanded publication font selection to ten typefaces.
+- Improved PDF and Word cover formatting and publication notice pagination.
+- Improved decorative line rendering in Word documents.
+- Improved pagination handling for person headings.
+- Removed the automatic field-update prompt when opening Word documents.
+- Added a Parent Relationships option for ancestor publications to follow biological parents (the default) or primary parents.
+
+## 1.5.0
+
+- Added Serif (Traditional) and Sans-serif (Modern) font choices. Fixed a font-registration error that could prevent serif PDFs from generating.
+
+## 1.4.4 [G2G Announcement](https://www.wikitree.com/g2g/2115066)
+
+- Replaced the minified bundle with HTML, separate JavaScript files, and a vendor folder (modules were being trapped by WAF).
+- Deferred PDF and Word libraries until book generation and the preview library until needed.
+
+## 1.4.3
+
+- Made the login button available without waiting for the book tools. Added explicit errors for failed sign-in checks and book tools that could not load.
+
+## 1.4.2
+
+- Started each generation heading on a new page in Register and Modified Register books. Children listed only with their parents stayed there, without extra blank pages.
+
+## 1.4.1
+
+- Fixed the contents in Register and Modified Register books when the final generation appeared only in its parents' child lists. The contents now point to the page where those children first appear.
+
+## 1.4.0
+
+- Replaced large WikiTree API requests with smaller batches. Removed the fixed generation cap: leave the field blank for all available generations.
+- Added cancellation and clear errors for books that exceed export limits, rather than producing a partial book.
+
+## 1.3.0
+
+- Replaced the living-profile checkbox with a privacy notice. Books use information available to the signed-in WikiTree API session, with Unlisted profiles excluded.
+
+## 1.2.0
+
+- Redesigned the cover and added a bottom-aligned publication notice, book-title footers, and page numbering that starts with the genealogy pages.
+- Added format-specific contents, a List of Charts, and an Index of People.
+- Revised the NEHGS Register layout with family sketches, small-cap names, superscript lineage, and separate columns for child numbers.
+
+## 1.1.0
+
+- Added a cover, an About WikiTree page, and an in-app PDF preview.
+- Fixed an error with extra blank pages in pedigree exports.
+
+## 1.0.0
+
+- First Publisher build. Generate a print-ready PDF or editable Word book from an ancestor or descendant branch using signed-in WikiTree account.
+- Included Ahnentafel, Pedigree, Register (NEHGS), Modified Register (NGSQ), Henry, and d'Aboville.

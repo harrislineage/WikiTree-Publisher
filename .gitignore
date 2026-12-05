@@ -1,0 +1,37 @@
+# Operating system files
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# Editor and development files
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+node_modules/
+
+# Temporary files and backups
+*.tmp
+*.bak
+*.backup
+*.log
+*.old
+backup/
+backups/
+Publisher-backup-*/
+
+# Diagnostic files
+logs/
+log.php
+
+# Local configuration and credentials
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Generated publications
+*.pdf
+*.docx
