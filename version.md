@@ -1,5 +1,12 @@
 # WikiTree Publisher
 
+## 2.0.4
+- Corrected colon indentation and nested list formatting.
+- Expanded the About This Publication section with source and citation guidance, the starting profile URL, and compiler identification.
+- Improved the About This Publication page layout with full-width content and dynamic bottom alignment.
+- Introduced a two-column Index of People with hanging indents and automatic pagination.
+- Standardized source code formatting and added file-level documentation, copyright, and Apache 2.0 license notices to improve readability and maintainability.
+
 ## 2.0.3
 
 - Improved Ahnentafel handling of pedigree collapse by cross-referencing repeated ancestors rather than duplicating their complete ancestral branches.

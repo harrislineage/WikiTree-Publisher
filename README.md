@@ -18,11 +18,11 @@ See [version.md](version.md).
 
 ## Author
 
-[Steven Harris (Harris-5439)](https://www.wikitree.com/wiki/Harris-5439)
+[Steve Harris - https://github.com/harrislineage (Harris-5439)](https://www.wikitree.com/wiki/Harris-5439)
 
 ## License
 
-Copyright 2026 Steven Harris.
+Copyright © 2026 Steve Harris - https://github.com/harrislineage.
 
 Licensed under the [Apache License 2.0](LICENSE).
 See [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md) for third-party licensing information.

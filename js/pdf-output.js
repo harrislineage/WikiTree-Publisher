@@ -1,9 +1,31 @@
+/**
+ * WikiTree Publisher: PDF export
+ *
+ * Uses pdfmake to turn the book into a print-ready PDF. Loads the selected
+ * font, lays out and paginates the book, and prepares the page and link
+ * information shared with Word export.
+ *
+ * Copyright © 2026 Steve Harris - https://github.com/harrislineage
+ * SPDX-License-Identifier: Apache-2.0
+ */
+
 (function () {
   'use strict';
   const pdfMake = window.pdfMake;
   const fonts = window.PublisherFonts;
 
-  const { PUBLISHER, para, officialTitle, cover, about, bookStyles, asRun, chartGrid, chartRuns, coverSize } = window.PublisherLayout;
+  const {
+    PUBLISHER,
+    para,
+    officialTitle,
+    cover,
+    about,
+    bookStyles,
+    asRun,
+    chartGrid,
+    chartRuns,
+    coverSize
+  } = window.PublisherLayout;
 
   const PDF_MARGINS = [54, 54, 54, 57];
   const loadedFonts = new Map();
@@ -135,7 +157,9 @@
 
         try {
           pdfMake.addVirtualFileSystem(vfs);
-          pdfMake.addFonts({ [fonts.pdfName(family.id)]: mapping });
+          pdfMake.addFonts({
+            [fonts.pdfName(family.id)]: mapping
+          });
 
           report('font_registration_success');
 
@@ -167,18 +191,38 @@
   }
 
   const pdfStyles = Object.fromEntries(Object.entries(bookStyles).map(([key, s]) => [key, {
-    fontSize: s.size, bold: !!s.bold, italics: !!s.italics, alignment: s.align ?? 'left', color: s.color ?? '#151515',
-    margin: s.margin ?? [0, 0, 0, 0], leadingIndent: s.firstIndent ?? 0
+    fontSize: s.size,
+    bold: !!s.bold,
+    italics: !!s.italics,
+    alignment: s.align ?? 'left',
+    color: s.color ?? '#151515',
+    margin: s.margin ?? [0, 0, 0, 0],
+    leadingIndent: s.firstIndent ?? 0
   }]));
   // PDFMake has no CSS small-caps switch. Size only originally lowercase glyphs as small caps.
   function pdfRuns(runs, style) {
     return runs.flatMap(r => {
       const run = {
-        text: r.text, ...(r.url ? { link: r.url, color: '#263f32' } : {}), ...(r.person ? { personKey: r.person.id } : {}),
-        ...(r.sup ? { sup: true } : {}),
-        ...(r.sub ? { sub: true } : {}),
-        ...(r.italics ? { italics: true } : {}),
-        ...(r.bold ? { bold: true } : {}),
+        text: r.text,
+        ...(r.url ? {
+          link: r.url,
+          color: '#263f32'
+        } : {}),
+        ...(r.person ? {
+          personKey: r.person.id
+        } : {}),
+        ...(r.sup ? {
+          sup: true
+        } : {}),
+        ...(r.sub ? {
+          sub: true
+        } : {}),
+        ...(r.italics ? {
+          italics: true
+        } : {}),
+        ...(r.bold ? {
+          bold: true
+        } : {}),
         ...(r.underline || r.strike ? {
           decoration: [
             ...(r.underline ? ['underline'] : []),
@@ -187,106 +231,235 @@
         } : {})
       };
       if (!r.smallCaps) return [run];
-      return (r.text.match(/\p{Ll}+|[^\p{Ll}]+/gu) || [r.text]).map(piece => /^\p{Ll}/u.test(piece) ?
-        { ...run, text: piece.toLocaleUpperCase(), fontSize: (bookStyles[style]?.size ?? 11) * 0.79 } : { ...run, text: piece });
+      return (r.text.match(/\p{Ll}+|[^\p{Ll}]+/gu) || [r.text]).map(piece => /^\p{Ll}/u.test(piece) ? {
+        ...run,
+        text: piece.toLocaleUpperCase(),
+        fontSize: (bookStyles[style]?.size ?? 11) * 0.79
+      } : {
+        ...run,
+        text: piece
+      });
     });
   }
   const pdfP = (b) => {
     const style = window.PublisherLayout.biographyHeadingStyle(b);
+    const margin = [...(bookStyles[style]?.margin ?? [0, 0, 0, 0])];
+
+    if (b.style === 'bioList') {
+      margin[0] += (b.depth || 0) * 18;
+    }
 
     return {
       text: pdfRuns(asRun(b), style),
       style,
-      ...(b.id ? { id: b.id } : {}),
-      ...(b.pageBreak ? { pageBreak: 'before' } : {})
+      margin,
+      ...(b.id ? {
+        id: b.id
+      } : {}),
+      ...(b.pageBreak ? {
+        pageBreak: 'before'
+      } : {})
     };
   };
-  const pdfRule = (width = 70) => ({ canvas: [{ type: 'line', x1: 0, y1: 0, x2: width, y2: 0, lineWidth: 0.45, lineColor: '#777777' }] });
+  const pdfRule = (width = 70) => ({
+    canvas: [{
+      type: 'line',
+      x1: 0,
+      y1: 0,
+      x2: width,
+      y2: 0,
+      lineWidth: 0.45,
+      lineColor: '#777777'
+    }]
+  });
+
   function atCenter(node, y) {
-    return { absolutePosition: { x: 54, y }, columns: [{ width: 504, stack: [node] }] };
+    return {
+      absolutePosition: {
+        x: 54,
+        y
+      },
+      columns: [{
+        width: 504,
+        stack: [node]
+      }]
+    };
   }
+
   function pdfCover(book) {
     const [m, t, s, d] = cover(book);
     return [
       atCenter(pdfP(m), 108),
       {
-        absolutePosition: { x: 54, y: 286 }, columns: [{
-          width: 504, stack: [
+        absolutePosition: {
+          x: 54,
+          y: 286
+        },
+        columns: [{
+          width: 504,
+          stack: [
             ...(book.rootName ? [pdfP(para('The Genealogy of', 'coverPrefix'))] : []),
-            { ...pdfP(t), margin: [18, 0, 18, 20], fontSize: coverSize(t.text) }, pdfP(s)
+            {
+              ...pdfP(t),
+              margin: [18, 0, 18, 20],
+              fontSize: coverSize(t.text)
+            },
+            pdfP(s)
           ]
         }]
       },
-      { ...pdfRule(72), absolutePosition: { x: 270, y: 675 } },
+      {
+        ...pdfRule(72),
+        absolutePosition: {
+          x: 270,
+          y: 675
+        }
+      },
       atCenter(pdfP(d), 687)
     ];
   }
-  function pdfNotice(book) {
+
+  function pdfNotice(book, top = 0) {
     return [{
       pageBreak: 'before',
-      margin: [67, 341, 67, 0],
-      stack: [
-        { ...pdfRule(44), margin: [0, 0, 0, 9] },
-        ...about(book).map(pdfP)
+      margin: [0, top, 0, 0],
+      stack: [{
+        ...pdfRule(44),
+        margin: [0, 0, 0, 9]
+      },
+      ...about(book).map(pdfP)
       ]
     }];
   }
+
   function chartPDF(block) {
     const rows = chartGrid(block.cols).map(row => row.map(slot => slot ? {
       rowSpan: slot.span,
-      stack: [{ text: pdfRuns(chartRuns(slot.card), 'registerChild'), bold: true, fontSize: 9 },
-      ...(slot.card.dates ? [{ text: slot.card.dates, fontSize: 8, margin: [0, 3, 0, 0] }] : [])],
+      stack: [{
+        text: pdfRuns(chartRuns(slot.card), 'registerChild'),
+        bold: true,
+        fontSize: 9
+      },
+      ...(slot.card.dates ? [{
+        text: slot.card.dates,
+        fontSize: 8,
+        margin: [0, 3, 0, 0]
+      }] : [])
+      ],
       margin: [5, 4, 5, 4]
     } : {}));
-    return [
-      { ...pdfP(para(block.title, 'chartHeading', { pageBreak: !!block.pageBreak, id: block.id })) },
-      {
-        table: { widths: block.cols.map(() => '*'), heights: () => 38, dontBreakRows: true, body: rows },
-        layout: {
-          paddingTop: () => 2, paddingBottom: () => 2, hLineColor: () => '#999999', vLineColor: () => '#999999',
-          hLineWidth: () => 0.5, vLineWidth: () => 0.5
-        }
+    return [{
+      ...pdfP(para(block.title, 'chartHeading', {
+        pageBreak: !!block.pageBreak,
+        id: block.id
+      }))
+    },
+    {
+      table: {
+        widths: block.cols.map(() => '*'),
+        heights: () => 38,
+        dontBreakRows: true,
+        body: rows
+      },
+      layout: {
+        paddingTop: () => 2,
+        paddingBottom: () => 2,
+        hLineColor: () => '#999999',
+        vLineColor: () => '#999999',
+        hLineWidth: () => 0.5,
+        vLineWidth: () => 0.5
       }
+    }
     ];
   }
+
   function registerChildPDF(b) {
     return {
-      margin: [0, 0, 0, 5], table: {
-        widths: [18, 31, '*'], dontBreakRows: true, body: [[
-          { text: b.carry, fontSize: 10.25, alignment: 'right' }, { text: b.roman, fontSize: 10.25, alignment: 'right' },
-          { text: pdfRuns(b.runs, 'registerChild'), id: b.id, fontSize: 10.25 }
-        ]]
-      }, layout: {
-        hLineWidth: () => 0, vLineWidth: () => 0, paddingTop: () => 0, paddingBottom: () => 0,
-        paddingLeft: i => i === 0 ? 0 : 9, paddingRight: () => 0
+      margin: [0, 0, 0, 5],
+      table: {
+        widths: [18, 31, '*'],
+        dontBreakRows: true,
+        body: [
+          [{
+            text: b.carry,
+            fontSize: 10.25,
+            alignment: 'right'
+          }, {
+            text: b.roman,
+            fontSize: 10.25,
+            alignment: 'right'
+          },
+          {
+            text: pdfRuns(b.runs, 'registerChild'),
+            id: b.id,
+            fontSize: 10.25
+          }
+          ]
+        ]
+      },
+      layout: {
+        hLineWidth: () => 0,
+        vLineWidth: () => 0,
+        paddingTop: () => 0,
+        paddingBottom: () => 0,
+        paddingLeft: i => i === 0 ? 0 : 9,
+        paddingRight: () => 0
       }
     };
   }
+
   function model(book) {
     const nav = [];
     const formal = book.formatKey === 'register' || book.formatKey === 'ngsq';
     const headed = new Set(book.blocks.filter(b => b.style === 'heading').map(b => b.generation));
     const linkedChildren = new Set();
     const people = new Map();
-    const scan = r => { if (r.person) people.set(r.person.id, r.person); };
+    const scan = r => {
+      if (r.person) people.set(r.person.id, r.person);
+    };
     const blocks = book.blocks.map((b, i) => {
       if (b.type === 'chart') {
-        for (const column of b.cols) for (const card of column) scan(card);
-        nav.push({ id: 'nav_' + i, title: b.title + (b.chartNumber > 1 ? ' (' + b.chartNumber + ')' : '') });
-        return { ...b, id: 'nav_' + i };
+        for (const column of b.cols)
+          for (const card of column) scan(card);
+        nav.push({
+          id: 'nav_' + i,
+          title: b.title + (b.chartNumber > 1 ? ' (' + b.chartNumber + ')' : '')
+        });
+        return {
+          ...b,
+          id: 'nav_' + i
+        };
       }
       asRun(b).forEach(scan);
       if (b.style === 'heading') {
-        nav.push({ id: 'nav_' + i, title: b.text, generation: b.generation });
-        return { ...b, id: 'nav_' + i, startsChapter: formal && !!b.generation };
+        nav.push({
+          id: 'nav_' + i,
+          title: b.text,
+          generation: b.generation
+        });
+        return {
+          ...b,
+          id: 'nav_' + i,
+          startsChapter: formal && !!b.generation
+        };
       }
       const g = b.listedGeneration;
       if (formal && g && !headed.has(g) && !linkedChildren.has(g)) {
         linkedChildren.add(g);
-        nav.push({ id: 'nav_' + i, title: 'Generation ' + g + ' (listed with parents)', generation: g });
-        return { ...b, id: 'nav_' + i };
+        nav.push({
+          id: 'nav_' + i,
+          title: 'Generation ' + g + ' (listed with parents)',
+          generation: g
+        });
+        return {
+          ...b,
+          id: 'nav_' + i
+        };
       }
-      return { ...b, id: 'blk_' + i };
+      return {
+        ...b,
+        id: 'blk_' + i
+      };
     });
     const base = x => x.surname && x.given ? x.surname + ', ' + x.given : x.name;
     const same = new Map();
@@ -298,11 +471,22 @@
     const entries = [...same.values()].flatMap(dupes => dupes.map(x => {
       const dis = dupes.length > 1 ? x.lifespan : '';
       const needKey = dupes.length > 1 && (!dis || dupes.some(y => y.id !== x.id && y.lifespan === dis));
-      return { ...x, label: base(x) + (dis ? ' (' + dis + ')' : '') + (needKey ? ' [' + (x.key || x.id) + ']' : '') };
-    })).sort((a, b) => a.label.localeCompare(b.label, 'en', { sensitivity: 'base', numeric: true }) || a.id.localeCompare(b.id));
+      return {
+        ...x,
+        label: base(x) + (dis ? ' (' + dis + ')' : '') + (needKey ? ' [' + (x.key || x.id) + ']' : '')
+      };
+    })).sort((a, b) => a.label.localeCompare(b.label, 'en', {
+      sensitivity: 'base',
+      numeric: true
+    }) || a.id.localeCompare(b.id));
     if (formal) nav.sort((a, b) => a.generation - b.generation);
-    return { blocks, nav, entries };
+    return {
+      blocks,
+      nav,
+      entries
+    };
   }
+
   function biographyImagePDF(b, maxWidth = 504) {
     const stack = [];
     const url = b.url || b.src;
@@ -320,14 +504,18 @@
         image: b.data,
         width: width * scale,
         alignment: 'center',
-        ...(url ? { link: url } : {})
+        ...(url ? {
+          link: url
+        } : {})
       });
     } else {
       stack.push({
         text: '[Image unavailable' +
           (b.alt ? ': ' + b.alt : '') + ']',
         style: 'bioCaption',
-        ...(url ? { link: url } : {})
+        ...(url ? {
+          link: url
+        } : {})
       });
     }
 
@@ -342,8 +530,12 @@
       stack,
       unbreakable: true,
       margin: [0, 6, 0, 8],
-      ...(b.id ? { id: b.id } : {}),
-      ...(b.pageBreak ? { pageBreak: 'before' } : {})
+      ...(b.id ? {
+        id: b.id
+      } : {}),
+      ...(b.pageBreak ? {
+        pageBreak: 'before'
+      } : {})
     };
   }
 
@@ -396,7 +588,9 @@
     const cellWidth = Math.max(12, 504 / columns - 12);
 
     const rows = body.map(row =>
-      Array.from({ length: columns }, (_, c) => {
+      Array.from({
+        length: columns
+      }, (_, c) => {
         const item = row[c];
 
         if (!item?.source) return {};
@@ -421,16 +615,24 @@
           );
         }
 
-        if (!stack.length) stack.push({ text: '' });
+        if (!stack.length) stack.push({
+          text: ''
+        });
 
         return {
           stack,
-          ...(item.colSpan > 1
-            ? { colSpan: item.colSpan } : {}),
-          ...(item.rowSpan > 1
-            ? { rowSpan: item.rowSpan } : {}),
-          ...(cell.header
-            ? { fillColor: '#eeeeee' } : {})
+          ...(item.colSpan > 1 ?
+            {
+              colSpan: item.colSpan
+            } : {}),
+          ...(item.rowSpan > 1 ?
+            {
+              rowSpan: item.rowSpan
+            } : {}),
+          ...(cell.header ?
+            {
+              fillColor: '#eeeeee'
+            } : {})
         };
       })
     );
@@ -451,8 +653,12 @@
         paddingBottom: () => 4
       },
       margin: [0, 6, 0, 8],
-      ...(b.id ? { id: b.id } : {}),
-      ...(b.pageBreak ? { pageBreak: 'before' } : {})
+      ...(b.id ? {
+        id: b.id
+      } : {}),
+      ...(b.pageBreak ? {
+        pageBreak: 'before'
+      } : {})
     }];
   }
 
@@ -468,8 +674,12 @@
         lineColor: '#888888'
       }],
       margin: [0, 8, 0, 8],
-      ...(b.id ? { id: b.id } : {}),
-      ...(b.pageBreak ? { pageBreak: 'before' } : {})
+      ...(b.id ? {
+        id: b.id
+      } : {}),
+      ...(b.pageBreak ? {
+        pageBreak: 'before'
+      } : {})
     };
   }
 
@@ -478,7 +688,10 @@
 
     return m.blocks.flatMap((b, i) => {
       if (consumed.has(i)) return [];
-      if (b.type === 'chart') return chartPDF({ ...b, pageBreak: firstBreak || i !== 0 });
+      if (b.type === 'chart') return chartPDF({
+        ...b,
+        pageBreak: firstBreak || i !== 0
+      });
       if (b.type === 'table') {
         return biographyTablePDF({
           ...b,
@@ -519,14 +732,16 @@
           }
 
           return [{
-            columns: b.alignment === 'left'
-              ? [image, narrative]
-              : [narrative, image],
+            columns: b.alignment === 'left' ?
+              [image, narrative] :
+              [narrative, image],
             columnGap: flow.gap,
             margin: [0, 6, 0, 8],
-            ...(i === 0 && firstBreak
-              ? { pageBreak: 'before' }
-              : {})
+            ...(i === 0 && firstBreak ?
+              {
+                pageBreak: 'before'
+              } :
+              {})
           }];
         }
 
@@ -537,19 +752,37 @@
       }
 
       if (b.style === 'registerChild') return [registerChildPDF(b)];
-      const node = pdfP({ ...b, pageBreak: (i === 0 && firstBreak) || m.headingBreaks?.has(b.id) });
+      const node = pdfP({
+        ...b,
+        pageBreak: (i === 0 && firstBreak) || m.headingBreaks?.has(b.id)
+      });
       // Keep a generation heading with at least the beginning of its first entry.
       if (b.style === 'heading') node.headlineLevel = i > 0 && b.startsChapter ? 3 : 1;
       if (['subheading', 'registerKidsIntro', 'label', 'bioHeading'].includes(b.style)) node.headlineLevel = 2;
       if ((b.style === 'registerMain' || b.style === 'registerMore') && b.text.length < 2600)
-        return [{ unbreakable: true, stack: [node] }];
+        return [{
+          unbreakable: true,
+          stack: [node]
+        }];
       return [node];
     });
   }
+
   function styleDoc(book, content, frontCount = 0, showFooter = false) {
     return {
-      pageSize: 'LETTER', pageMargins: PDF_MARGINS, defaultStyle: { font: fonts.pdfName(book.font), fontSize: 11, lineHeight: 1.12 },
-      info: { title: officialTitle(book), creator: PUBLISHER }, styles: pdfStyles, content,
+      pageSize: 'LETTER',
+      pageMargins: PDF_MARGINS,
+      defaultStyle: {
+        font: fonts.pdfName(book.font),
+        fontSize: 11,
+        lineHeight: 1.12
+      },
+      info: {
+        title: officialTitle(book),
+        creator: PUBLISHER
+      },
+      styles: pdfStyles,
+      content,
       pageBreakBefore: (current, following, _, previous) => {
         // A natural page advance already supplies the chapter break. Forcing a
         // second break there can leave an empty numbered sheet.
@@ -580,18 +813,66 @@
       },
       ...(showFooter ? {
         footer: (page, count) => page <= frontCount ? null : {
-          margin: [54, 17, 54, 0], columns: [
-            { text: book.title, width: '*', fontSize: 9, color: '#555555' }, { text: (page - frontCount) + ' / ' + (count - frontCount), width: 75, fontSize: 9, alignment: 'right', color: '#555555' }]
+          margin: [54, 17, 54, 0],
+          columns: [{
+            text: book.title,
+            width: '*',
+            fontSize: 9,
+            color: '#555555'
+          }, {
+            text: (page - frontCount) + ' / ' + (count - frontCount),
+            width: 75,
+            fontSize: 9,
+            alignment: 'right',
+            color: '#555555'
+          }]
         }
       } : {})
     };
   }
   const layouts = definition => new Promise((resolve, reject) => {
-    try { pdfMake.createPdf(definition)._getPages({}, resolve); }
-    catch (e) { reject(e); }
+    try {
+      pdfMake.createPdf(definition)._getPages({}, resolve);
+    } catch (e) {
+      reject(e);
+    }
   });
-  const formatIndex = (pageList, frontCount) => pageList.map(page => ({ text: String(page), linkToPage: page + frontCount }))
-    .flatMap((a, i) => i ? [{ text: ', ' }, a] : [a]);
+  async function measureNotice(book) {
+    const nodes = pdfNotice(book);
+
+    delete nodes[0].pageBreak;
+
+    const pages = await layouts(styleDoc(book, nodes));
+
+    if (pages.length !== 1) return 0;
+
+    let bottom = PDF_MARGINS[1];
+
+    for (const {
+      type,
+      item
+    }
+      of pages[0].items) {
+      if (type === 'line') {
+        bottom = Math.max(
+          bottom,
+          item.y + item.getHeight()
+        );
+      }
+    }
+
+    const pageBottom = 792 - PDF_MARGINS[3];
+    const finalMargin = bookStyles.colophon.margin[3];
+
+    return Math.max(0, pageBottom - bottom - finalMargin);
+  }
+  const formatIndex = (pageList, frontCount) => pageList.map(page => ({
+    text: String(page),
+    linkToPage: page + frontCount
+  }))
+    .flatMap((a, i) => i ? [{
+      text: ', '
+    }, a] : [a]);
   async function makePlan(book) {
     await loadFont(book.font);
     const data = model(book);
@@ -599,9 +880,9 @@
     data.headingBreaks = headingBreaks;
 
     const isHeading = block =>
-      block?.type === 'p' &&
-      ['heading', 'subheading', 'bioHeading',
-        'registerKidsIntro', 'label'].includes(block.style);
+      block?.type === 'p' && ['heading', 'subheading', 'bioHeading',
+        'registerKidsIntro', 'label'
+      ].includes(block.style);
 
     let pages;
 
@@ -611,7 +892,11 @@
       const positions = new Map();
 
       pages.forEach((page, index) => {
-        for (const { type, item } of page.items) {
+        for (const {
+          type,
+          item
+        }
+          of page.items) {
           if (type === 'line' && item.id && !positions.has(item.id)) {
             positions.set(item.id, index + 1);
           }
@@ -655,58 +940,272 @@
     const headingPages = new Map();
     const personPages = new Map();
     for (const [i, page] of pages.entries()) {
-      for (const { type, item } of page.items) {
+      for (const {
+        type,
+        item
+      }
+        of page.items) {
         if (type !== 'line') continue;
         if (item.id && !headingPages.has(item.id)) headingPages.set(item.id, i + 1);
-        for (const inline of item.inlines || []) if (inline.personKey) {
-          if (!personPages.has(inline.personKey)) personPages.set(inline.personKey, new Set());
-          personPages.get(inline.personKey).add(i + 1);
-        }
+        for (const inline of item.inlines || [])
+          if (inline.personKey) {
+            if (!personPages.has(inline.personKey)) personPages.set(inline.personKey, new Set());
+            personPages.get(inline.personKey).add(i + 1);
+          }
       }
     }
-    const chart = book.formatKey === 'pedigree', multiChart = chart && data.nav.length > 1;
+    const chart = book.formatKey === 'pedigree',
+      multiChart = chart && data.nav.length > 1;
     const formal = ['register', 'ngsq'].includes(book.formatKey);
     const toc = multiChart || !chart && (formal || pages.length >= 8);
-    const links = toc ? data.nav.filter(x => headingPages.has(x.id)).map(x => ({ ...x, page: headingPages.get(x.id) })) : [];
-    const index = (!chart || multiChart) ? data.entries.filter(x => personPages.has(x.id)).map(x => ({ ...x, pages: [...personPages.get(x.id)] })) : [];
+    const links = toc ? data.nav.filter(x => headingPages.has(x.id)).map(x => ({
+      ...x,
+      page: headingPages.get(x.id)
+    })) : [];
+    const index = (!chart || multiChart) ? data.entries.filter(x => personPages.has(x.id)).map(x => ({
+      ...x,
+      pages: [...personPages.get(x.id)]
+    })) : [];
     const result = {
-      ...data, links, index, tocTitle: chart ? 'List of Charts' : 'Contents', bodyPages: pages.length,
-      blockPages: headingPages, indexPages: new Map()
+      ...data,
+      links,
+      index,
+      tocTitle: chart ? 'List of Charts' : 'Contents',
+      bodyPages: pages.length,
+      blockPages: headingPages,
+      indexPages: new Map()
     };
+    result.indexColumns = await paginateIndex(book, result);
     const indexNodes = indexPDF(result, 0);
     if (indexNodes.length) delete indexNodes[0].pageBreak;
     const indexLayout = indexNodes.length ? await layouts(styleDoc(book, indexNodes)) : [];
-    indexLayout.forEach((page, i) => page.items.forEach(({ type, item }) => {
+    indexLayout.forEach((page, i) => page.items.forEach(({
+      type,
+      item
+    }) => {
       if (type === 'line' && item.id?.startsWith('index_') && !result.indexPages.has(item.id)) result.indexPages.set(item.id, i + 1);
     }));
     result.printedPages = pages.length + indexLayout.length;
     return result;
   }
   const tocPDF = plan => plan.links.length ? [
-    pdfP(para(plan.tocTitle, 'navTitle', { pageBreak: true })),
+    pdfP(para(plan.tocTitle, 'navTitle', {
+      pageBreak: true
+    })),
     ...plan.links.map(x => ({
-      columns: [
-        { text: x.title, linkToDestination: x.id, width: '*' }, { text: String(x.page), linkToDestination: x.id, width: 37, alignment: 'right' }
-      ], style: 'tocLine'
+      columns: [{
+        text: x.title,
+        linkToDestination: x.id,
+        width: '*'
+      }, {
+        text: String(x.page),
+        linkToDestination: x.id,
+        width: 37,
+        alignment: 'right'
+      }],
+      style: 'tocLine'
     }))
   ] : [];
-  const indexPDF = (plan, frontCount) => plan.index.length ? [
-    { ...pdfP(para('Index of People', 'navTitle', { pageBreak: true })), id: 'people_index' },
-    ...plan.index.map((x, i) => ({ id: 'index_' + i, text: [{ text: x.label + '  ' }, ...formatIndex(x.pages, frontCount)], style: 'indexLine' }))
-  ] : [];
-  function pdfDefinition(book, plan, frontCount = 0) {
-    return styleDoc(book, [...pdfCover(book), ...pdfNotice(book), ...tocPDF(plan), ...pdfBody(book, plan, true), ...indexPDF(plan, frontCount)], frontCount, true);
+  const INDEX_GAP = 18;
+  const INDEX_WIDTH = (612 - PDF_MARGINS[0] -
+    PDF_MARGINS[2] - INDEX_GAP) / 2;
+
+  function indexEntryPDF(x, i, frontCount) {
+    return {
+      id: 'index_' + i,
+      text: [
+        { text: x.label + '  ' },
+        ...formatIndex(x.pages, frontCount)
+      ],
+      style: 'indexLine',
+      margin: [9, 0, 0, bookStyles.indexLine.margin[3]],
+      leadingIndent: -9
+    };
+  }
+
+  async function paginateIndex(book, plan) {
+    if (!plan.index.length) return [];
+
+    const entries = plan.index.map((x, i) =>
+      indexEntryPDF(x, i, 0)
+    );
+
+    const definition = styleDoc(book, entries);
+
+    definition.pageSize = {
+      width: INDEX_WIDTH + PDF_MARGINS[0] + PDF_MARGINS[2],
+      height: 792
+    };
+
+    const measured = await layouts(definition);
+    const heights = new Map();
+
+    for (const page of measured) {
+      for (const { type, item } of page.items) {
+        if (type !== 'line' || !item.id) continue;
+
+        heights.set(
+          item.id,
+          (heights.get(item.id) || 0) + item.getHeight()
+        );
+      }
+    }
+
+    const heading = await layouts(styleDoc(book, [
+      pdfP(para('Index of People', 'navTitle'))
+    ]));
+
+    let headingBottom = PDF_MARGINS[1];
+
+    for (const { type, item } of heading[0].items) {
+      if (type === 'line') {
+        headingBottom = Math.max(
+          headingBottom,
+          item.y + item.getHeight()
+        );
+      }
+    }
+
+    const headingHeight = headingBottom -
+      PDF_MARGINS[1] + bookStyles.navTitle.margin[3];
+
+    const available = 792 -
+      PDF_MARGINS[1] - PDF_MARGINS[3];
+
+    const spacing = bookStyles.indexLine.margin[3];
+    const pages = [];
+
+    let i = 0;
+
+    while (i < entries.length) {
+      const capacity = available -
+        (pages.length === 0 ? headingHeight : 0) - 2;
+
+      const columns = [[], []];
+
+      for (const column of columns) {
+        let used = 0;
+
+        while (i < entries.length) {
+          const height = (
+            heights.get('index_' + i) || 0
+          ) + spacing;
+
+          if (column.length && used + height > capacity) {
+            break;
+          }
+
+          column.push(i++);
+          used += height;
+        }
+      }
+
+      pages.push(columns);
+    }
+
+    // Balance the final page by measured entry height.
+    const last = pages[pages.length - 1];
+    const remaining = last.flat();
+
+    if (remaining.length > 1) {
+      const heightOf = i =>
+        (heights.get('index_' + i) || 0) + spacing;
+
+      const total = remaining.reduce(
+        (sum, i) => sum + heightOf(i), 0
+      );
+
+      let best = 1;
+      let difference = Infinity;
+      let leftHeight = 0;
+
+      for (let j = 1; j < remaining.length; j++) {
+        leftHeight += heightOf(remaining[j - 1]);
+
+        const delta = Math.abs(total - 2 * leftHeight);
+
+        if (delta < difference) {
+          difference = delta;
+          best = j;
+        }
+      }
+
+      pages[pages.length - 1] = [
+        remaining.slice(0, best),
+        remaining.slice(best)
+      ];
+    }
+
+    return pages;
+  }
+
+  function indexPDF(plan, frontCount) {
+    if (!plan.index.length) return [];
+
+    return plan.indexColumns.flatMap((columns, page) => [
+      ...(page === 0 ? [{
+        ...pdfP(para('Index of People', 'navTitle', {
+          pageBreak: true
+        })),
+        id: 'people_index'
+      }] : []),
+
+      {
+        ...(page > 0 ? { pageBreak: 'before' } : {}),
+        columnGap: INDEX_GAP,
+        columns: columns.map(column => ({
+          width: INDEX_WIDTH,
+          stack: column.map(i =>
+            indexEntryPDF(plan.index[i], i, frontCount)
+          )
+        }))
+      }
+    ]);
+  }
+
+  function pdfDefinition(
+    book,
+    plan,
+    frontCount = 0,
+    noticeTop = 0
+  ) {
+    return styleDoc(book, [
+      ...pdfCover(book),
+      ...pdfNotice(book, noticeTop),
+      ...tocPDF(plan),
+      ...pdfBody(book, plan, true),
+      ...indexPDF(plan, frontCount)
+    ], frontCount, true);
   }
   const defaultPlan = makePlan;
   async function asPDF(book, prepared) {
     await loadFont(book.font);
+
     const plan = await (prepared ?? defaultPlan(book));
-    const frontCount = (await layouts(styleDoc(book, [...pdfCover(book), ...pdfNotice(book), ...tocPDF(plan)]))).length;
+    const noticeTop = await measureNotice(book);
+
+    const frontCount = (
+      await layouts(styleDoc(book, [
+        ...pdfCover(book),
+        ...pdfNotice(book, noticeTop),
+        ...tocPDF(plan)
+      ]))
+    ).length;
+
     return new Promise((ok, fail) => {
-      try { pdfMake.createPdf(pdfDefinition(book, plan, frontCount)).getBlob(ok); }
-      catch (e) { fail(e); }
+      try {
+        pdfMake.createPdf(
+          pdfDefinition(book, plan, frontCount, noticeTop)
+        ).getBlob(ok);
+      } catch (e) {
+        fail(e);
+      }
     });
   }
 
-  window.PublisherPDF = { makePlan, pdfDefinition, asPDF };
+  window.PublisherPDF = {
+    makePlan,
+    pdfDefinition,
+    asPDF
+  };
 })();

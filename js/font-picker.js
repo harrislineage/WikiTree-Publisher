@@ -1,3 +1,13 @@
+/**
+ * WikiTree Publisher: Publication font picker
+ *
+ * Builds the font selection menu and shows how each typeface looks.
+ * Keeps the menu and the publication's selected font in sync.
+ *
+ * Copyright © 2026 Steve Harris - https://github.com/harrislineage
+ * SPDX-License-Identifier: Apache-2.0
+ */
+
 (function () {
   'use strict';
 
@@ -85,7 +95,9 @@
 
   function choose(id) {
     select.value = id;
-    select.dispatchEvent(new Event('change', { bubbles: true }));
+    select.dispatchEvent(new Event('change', {
+      bubbles: true
+    }));
     closeMenu(true);
   }
 

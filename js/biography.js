@@ -1,3 +1,14 @@
+/**
+ * WikiTree Publisher: Profile biography conversion
+ *
+ * Converts rendered WikiTree biographies and sources into book content.
+ * Keeps useful formatting, citations, links, tables, images, and captions
+ * while removing elements that do not belong in the publication.
+ *
+ * Copyright © 2026 Steve Harris - https://github.com/harrislineage
+ * SPDX-License-Identifier: Apache-2.0
+ */
+
 (function () {
   'use strict';
 
@@ -268,6 +279,7 @@
           flush();
 
           const references = node.classList.contains('references');
+          const colonIndent = node.classList.contains('colon-indent');
           let number = Number(node.getAttribute('start')) || 1;
 
           for (const item of node.children) {
@@ -277,9 +289,11 @@
               number = Number(item.getAttribute('value'));
             }
 
-            const marker = tag === 'ol'
-              ? String(number++) + '. '
-              : '\u2022 ';
+            const marker = colonIndent
+              ? ''
+              : tag === 'ol'
+                ? String(number++) + '. '
+                : '\u2022 ';
 
             const runs = Array.from(item.childNodes)
               .filter(child =>
@@ -287,11 +301,13 @@
               )
               .flatMap(child => inlineRuns(child));
 
-            add(paragraph(
-              [{ text: marker }, ...runs],
-              references ? 'bioSource' : 'bioList',
-              { depth }
-            ));
+            if (!colonIndent || runs.some(run => run.text?.trim())) {
+              add(paragraph(
+                marker ? [{ text: marker }, ...runs] : runs,
+                references ? 'bioSource' : 'bioList',
+                { depth }
+              ));
+            }
 
             for (const nested of item.children) {
               if (['UL', 'OL'].includes(nested.tagName)) {
@@ -301,7 +317,6 @@
               }
             }
           }
-
         } else if (tag === 'table') {
           flush();
 
@@ -386,7 +401,7 @@
 
   async function prepareImages(blocks, {
     signal,
-    onProgress = () => {}
+    onProgress = () => { }
   } = {}) {
     const images = blocks.flatMap(block => {
       if (block.type === 'image') return [block];
@@ -477,7 +492,7 @@
           completed,
           total,
           'Preparing biography images (' +
-            completed + ' of ' + total + ')...'
+          completed + ' of ' + total + ')...'
         );
       }
 

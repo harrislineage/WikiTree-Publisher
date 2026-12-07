@@ -1,19 +1,51 @@
+/**
+ * WikiTree Publisher: Publisher form and generation flow
+ *
+ * Connects the publication form to profile retrieval, book assembly, and
+ * export. Updates progress and makes the finished downloads and preview
+ * available to the member.
+ *
+ * Copyright © 2026 Steve Harris - https://github.com/harrislineage
+ * SPDX-License-Identifier: Apache-2.0
+ */
+
 'use strict';
 
 const main = (() => {
-  const { loadFamily, loadBiographies } = api;
-  const { createBook, formats } = book;
-  const { pdfPreview } = preview;
+  const {
+    loadFamily,
+    loadBiographies
+  } = api;
+  const {
+    createBook,
+    formats
+  } = book;
+  const {
+    pdfPreview
+  } = preview;
 
   function startPublisher(session, onSessionLost) {
     const $ = id => document.getElementById(id);
-    const form = $('book-form'), key = $('profile-key'), direction = $('direction'), format = $('format'), count = $('generations');
-    const error = $('error'), status = $('status'), result = $('result');
-    let busy = false, downloads = [], controller;
+    const form = $('book-form'),
+      key = $('profile-key'),
+      direction = $('direction'),
+      format = $('format'),
+      count = $('generations');
+    const error = $('error'),
+      status = $('status'),
+      result = $('result');
+    let busy = false,
+      downloads = [],
+      controller;
 
     const preview = pdfPreview({
-      pane: $('pdf-preview'), canvas: $('preview-canvas'), previous: $('preview-prev'),
-      next: $('preview-next'), status: $('preview-status'), stage: $('preview-stage'), fallback: $('preview-fallback')
+      pane: $('pdf-preview'),
+      canvas: $('preview-canvas'),
+      previous: $('preview-prev'),
+      next: $('preview-next'),
+      status: $('preview-status'),
+      stage: $('preview-stage'),
+      fallback: $('preview-fallback')
     });
 
     function options(reset = true) {
@@ -89,7 +121,9 @@ const main = (() => {
 
       controller = new AbortController();
 
-      const { signal } = controller;
+      const {
+        signal
+      } = controller;
       const generationStart = performance.now();
 
       let diagnosticStage = 'family_retrieval';
@@ -97,9 +131,9 @@ const main = (() => {
       let lastReportedGeneration = null;
       let stageStart = performance.now();
 
-      const content = formatKey === 'pedigree'
-        ? 'summaries'
-        : ($('publication-content')?.value || 'summaries');
+      const content = formatKey === 'pedigree' ?
+        'summaries' :
+        ($('publication-content')?.value || 'summaries');
 
       const diagnosticSettings = {
         format: formatKey,
@@ -141,9 +175,9 @@ const main = (() => {
         generations,
         session,
         signal,
-        parentMode: direction.value === 'ancestors'
-          ? $('parent-mode').value
-          : 'primary',
+        parentMode: direction.value === 'ancestors' ?
+          $('parent-mode').value :
+          'primary',
 
         onProgress: (n, g, msg) => {
           status.textContent = msg ||
@@ -244,9 +278,38 @@ const main = (() => {
 
         book.font = document.getElementById('publication-font').value;
 
+        let compiler = data.people.get(session.id);
+
+        if (!compiler) {
+          try {
+            const response = await api.request('getPeople', {
+              keys: String(session.id),
+              fields: 'Id,Name,FirstName,RealName,MiddleName,LastNameCurrent,LastNameAtBirth,Suffix'
+            }, signal);
+
+            compiler = Object.values(response?.people || {})
+              .find(person => Number(person.Id) === session.id);
+
+          } catch (error) {
+            if (signal.aborted) throw error;
+          }
+        }
+
+        book.compilerName = [
+          compiler?.FirstName || compiler?.RealName,
+          compiler?.MiddleName,
+          compiler?.LastNameCurrent || compiler?.LastNameAtBirth,
+          compiler?.Suffix
+        ].filter(Boolean).join(' ') || session.name;
+
+        book.compilerURL = 'https://www.wikitree.com/wiki/' +
+          encodeURIComponent(compiler?.Name || session.name);
+
         status.textContent = 'Preparing PDF and Word files…';
 
-        const { exportBook } = window.PublisherExport;
+        const {
+          exportBook
+        } = window.PublisherExport;
 
         signal.throwIfAborted();
 
@@ -336,9 +399,9 @@ const main = (() => {
         completeStage();
 
         report(
-          missing >= 0
-            ? 'generation_partial_success'
-            : 'generation_success'
+          missing >= 0 ?
+            'generation_partial_success' :
+            'generation_success'
         );
 
       } catch (err) {
@@ -384,5 +447,7 @@ const main = (() => {
     form.hidden = false;
   }
 
-  return { startPublisher };
+  return {
+    startPublisher
+  };
 })();

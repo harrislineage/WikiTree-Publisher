@@ -1,8 +1,24 @@
+/**
+ * WikiTree Publisher: Publisher startup and sign-in
+ *
+ * Handles WikiTree sign-in and sign-out, restores the saved session, and
+ * starts the book-building interface once a member is signed in.
+ *
+ * Copyright © 2026 Steve Harris - https://github.com/harrislineage
+ * SPDX-License-Identifier: Apache-2.0
+ */
+
 'use strict';
 
 {
-  const { confirmLogin, loginURL, request } = api;
-  const { startPublisher } = main;
+  const {
+    confirmLogin,
+    loginURL,
+    request
+  } = api;
+  const {
+    startPublisher
+  } = main;
 
   const byId = id => document.getElementById(id);
   const account = byId('account');
@@ -35,7 +51,7 @@
       } else {
         sessionStorage.removeItem(storageKey);
       }
-    } catch {}
+    } catch { }
   }
 
   function message(text) {
@@ -44,9 +60,9 @@
   }
 
   function renderSession(session) {
-    account.textContent = session
-      ? 'Signed in as ' + session.name + '.'
-      : 'Log in to use the profiles your WikiTree account can access.';
+    account.textContent = session ?
+      'Signed in as ' + session.name + '.' :
+      'Log in to use the profiles your WikiTree account can access.';
 
     signIn.hidden = Boolean(session);
     signOut.hidden = !session;
@@ -70,8 +86,9 @@
 
     try {
       const result = await request(
-        'clientLogin',
-        { doLogout: '1' },
+        'clientLogin', {
+        doLogout: '1'
+      },
         controller.signal
       );
 
@@ -105,9 +122,9 @@
       return null;
     }
 
-    account.textContent = authcode
-      ? 'Confirming WikiTree sign-in\u2026'
-      : 'Checking WikiTree sign-in\u2026';
+    account.textContent = authcode ?
+      'Confirming WikiTree sign-in\u2026' :
+      'Checking WikiTree sign-in\u2026';
 
     signIn.hidden = true;
 
@@ -116,8 +133,9 @@
 
     try {
       if (authcode) {
-        const result = await confirmLogin(
-          { authcode },
+        const result = await confirmLogin({
+          authcode
+        },
           controller.signal
         );
 
@@ -128,8 +146,9 @@
         return result;
       }
 
-      const verified = await confirmLogin(
-        { uid: saved.id },
+      const verified = await confirmLogin({
+        uid: saved.id
+      },
         controller.signal
       );
 

@@ -1,7 +1,7 @@
 # Third-Party Notices
 
 WikiTree Publisher
-Copyright 2026 Steven Harris
+Copyright © 2026 Steve Harris - https://github.com/harrislineage
 
 Publisher's original application code is licensed under Apache 2.0.
 Third-party components retain their respective copyright notices

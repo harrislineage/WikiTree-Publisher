@@ -1,3 +1,14 @@
+/**
+ * WikiTree Publisher: Genealogy book assembly
+ *
+ * Turns a starting profile and its family relationships into a numbered
+ * ancestor or descendant book. Builds each format's entries and selects
+ * generated summaries or profile biographies and sources.
+ *
+ * Copyright © 2026 Steve Harris - https://github.com/harrislineage
+ * SPDX-License-Identifier: Apache-2.0
+ */
+
 'use strict';
 
 const book = (() => {
@@ -283,8 +294,7 @@ const book = (() => {
     key: keyOf(x)
   });
   const personRun = (x, skip, styling = {}) => skip(x) ?
-    plain('Name not available') :
-    {
+    plain('Name not available') : {
       text: name(x),
       url: profileURL(x) || undefined,
       person: identity(x),
@@ -666,6 +676,7 @@ const book = (() => {
       content,
       title,
       rootName,
+      rootURL: skip(root) ? '' : profileURL(root),
       subtitle,
       format: config.label,
       formatKey: format,

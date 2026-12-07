@@ -1,3 +1,13 @@
+/**
+ * WikiTree Publisher: WikiTree API client
+ *
+ * Signs in to WikiTree and loads the profiles, family relationships, and
+ * biographies needed for a publication. Handles batching and cancellation.
+ *
+ * Copyright © 2026 Steve Harris - https://github.com/harrislineage
+ * SPDX-License-Identifier: Apache-2.0
+ */
+
 'use strict';
 
 const api = (() => {
@@ -6,8 +16,6 @@ const api = (() => {
   const appId = 'WikiTreePublisher';
   const fields = 'Id,Name,FirstName,RealName,MiddleName,LastNameAtBirth,LastNameCurrent,Suffix,BirthDate,BirthDateDecade,BirthLocation,DeathDate,DeathDateDecade,DeathLocation,Father,Mother,BioFather,BioMother,Spouses,DataStatus,Privacy';
 
-
-
   async function request(action, params = {}, signal) {
     const response = await fetch(endpoint, {
       method: 'POST',
@@ -15,7 +23,11 @@ const api = (() => {
       cache: 'no-store',
       signal,
       referrerPolicy: 'no-referrer',
-      body: new URLSearchParams({ action, appId, ...params })
+      body: new URLSearchParams({
+        action,
+        appId,
+        ...params
+      })
     });
 
     if (!response.ok) {
@@ -38,17 +50,35 @@ const api = (() => {
     return Array.isArray(result) ? result[0] : result;
   }
   const loginURL = (returnURL, logout = false) => endpoint + '?' + new URLSearchParams({
-    action: 'clientLogin', appId, returnURL, ...(logout ? { doLogout: '1' } : {})
+    action: 'clientLogin',
+    appId,
+    returnURL,
+    ...(logout ? {
+      doLogout: '1'
+    } : {})
   });
-  async function confirmLogin({ authcode, uid }, signal, api = request) {
-    const answer = (await api('clientLogin', authcode ? { authcode } : { checkLogin: uid }, signal))?.clientLogin;
+  async function confirmLogin({
+    authcode,
+    uid
+  }, signal, api = request) {
+    const answer = (await api('clientLogin', authcode ? {
+      authcode
+    } : {
+      checkLogin: uid
+    }, signal))?.clientLogin;
     if (!answer) return null;
     const outcome = String(answer.result).toLowerCase();
     if (authcode) {
-      const id = Number(answer.userid ?? answer.user_id), name = answer.username ?? answer.user_name;
-      return outcome === 'success' && Number.isSafeInteger(id) && id > 0 && typeof name === 'string' && name ? { id, name } : null;
+      const id = Number(answer.userid ?? answer.user_id),
+        name = answer.username ?? answer.user_name;
+      return outcome === 'success' && Number.isSafeInteger(id) && id > 0 && typeof name === 'string' && name ? {
+        id,
+        name
+      } : null;
     }
-    return outcome === 'ok' && Number(uid) > 0 && (!answer.checkLogin || Number(answer.checkLogin) === Number(uid)) ? { id: Number(uid) } : null;
+    return outcome === 'ok' && Number(uid) > 0 && (!answer.checkLogin || Number(answer.checkLogin) === Number(uid)) ? {
+      id: Number(uid)
+    } : null;
   }
   const decodeKey = key => {
     try {
@@ -59,8 +89,11 @@ const api = (() => {
         return decodeURIComponent(url.pathname.slice(6));
       }
       return decodeURIComponent(cleaned);
-    } catch { return ''; }
+    } catch {
+      return '';
+    }
   };
+
   function profileKey(input) {
     const key = decodeKey(input);
     if (!/^[\p{L}\p{M}\p{N}_.’'()-]+-[0-9]+$/u.test(key) || key.length > 150)
@@ -73,6 +106,7 @@ const api = (() => {
     const n = Number(value);
     return Number.isSafeInteger(n) && n !== 0 ? n : 0;
   };
+
   function parentId(person, field, mode = 'primary') {
     if (!person) return 0;
 
@@ -88,7 +122,7 @@ const api = (() => {
 
   function* chunks(values, size) {
     const list = [...values];
-    for (let i = 0; i < list.length; i += size)yield list.slice(i, i + size);
+    for (let i = 0; i < list.length; i += size) yield list.slice(i, i + size);
   }
   class WikiTreeStatus extends Error {
     constructor(status) {
@@ -96,25 +130,50 @@ const api = (() => {
       this.name = 'WikiTreeStatus';
     }
   }
+
   function pause(ms, signal) {
     return new Promise((resolve, reject) => {
-      if (signal?.aborted) { reject(signal.reason); return; }
-      const done = () => { signal?.removeEventListener('abort', cancel); resolve(); };
+      if (signal?.aborted) {
+        reject(signal.reason);
+        return;
+      }
+      const done = () => {
+        signal?.removeEventListener('abort', cancel);
+        resolve();
+      };
       const timer = setTimeout(done, ms);
-      function cancel() { clearTimeout(timer); reject(signal.reason); }
-      signal?.addEventListener('abort', cancel, { once: true });
+
+      function cancel() {
+        clearTimeout(timer);
+        reject(signal.reason);
+      }
+      signal?.addEventListener('abort', cancel, {
+        once: true
+      });
     });
   }
   const ceiling = /maximum number of profiles|too many profiles|profile limit/i;
   const limited = /rate.limit|too many requests/i;
-  async function loadFamily({ key, direction, generations, parentMode = 'primary', session, signal, onProgress = () => { }, api = request }) {
+  async function loadFamily({
+    key,
+    direction,
+    generations,
+    parentMode = 'primary',
+    session,
+    signal,
+    onProgress = () => { },
+    api = request
+  }) {
     if (!['ancestors', 'descendants'].includes(direction) ||
       (generations !== null && (!Number.isSafeInteger(generations) || generations < 1)))
       throw new Error('Enter a positive whole number of generations, or leave it blank for all available generations.');
-    if (!session?.id || !await confirmLogin({ uid: session.id }, signal, api))
+    if (!session?.id || !await confirmLogin({
+      uid: session.id
+    }, signal, api))
       throw new Error('Your WikiTree session is no longer active. Log in again to generate a book.');
     key = profileKey(key);
-    const people = new Map(), childEdges = new Map();
+    const people = new Map(),
+      childEdges = new Map();
     const allowed = new Set(fields.split(','));
     let nextPrivate = -1;
     const scope = () => new Map();
@@ -129,21 +188,32 @@ const api = (() => {
       if (!id) return 0;
 
       const p = Object.fromEntries(Object.entries(raw).filter(([name]) => allowed.has(name)));
-      for (const field of ['Father', 'Mother', 'BioFather', 'BioMother']) if (field in p) p[field] = resolveId(p[field], local);
+      for (const field of ['Father', 'Mother', 'BioFather', 'BioMother'])
+        if (field in p) p[field] = resolveId(p[field], local);
       if (p.Spouses && typeof p.Spouses === 'object') {
         p.Spouses = Object.fromEntries(Object.entries(p.Spouses).map(([key, value]) => {
           const spouseId = resolveId(value?.Id ?? value?.id ?? key, local);
-          return [spouseId, { ...value, Id: spouseId }];
+          return [spouseId, {
+            ...value,
+            Id: spouseId
+          }];
         }).filter(([id]) => id));
       }
-      people.set(id, { ...people.get(id), ...p, Id: id });
+      people.set(id, {
+        ...people.get(id),
+        ...p,
+        Id: id
+      });
       return id;
     };
     async function read(action, params) {
       for (let attempt = 0; ; attempt++) {
         signal?.throwIfAborted();
         try {
-          const out = await api(action, { fields, ...params }, signal);
+          const out = await api(action, {
+            fields,
+            ...params
+          }, signal);
           if (out?.status && out.status !== '0') throw new WikiTreeStatus(out.status);
           return out;
         } catch (error) {
@@ -156,16 +226,26 @@ const api = (() => {
       }
     }
     async function getPeople(keys) {
-      const out = await read('getPeople', { keys: keys.join(',') });
+      const out = await read('getPeople', {
+        keys: keys.join(',')
+      });
       if (!out?.people) throw new Error('WikiTree did not return a profile list.');
       const local = scope();
       const ids = Object.values(out.people).map(p => add(p, local)).filter(Boolean);
-      return { out, local, ids };
+      return {
+        out,
+        local,
+        ids
+      };
     }
     async function getChildren(keys) {
       let out;
       try {
-        out = await read('getRelatives', { keys: keys.join(','), getChildren: 1, getSpouses: 1 });
+        out = await read('getRelatives', {
+          keys: keys.join(','),
+          getChildren: 1,
+          getSpouses: 1
+        });
         const capped = Array.isArray(out?.items) ? out.items.find(item => ceiling.test(String(item.status ?? ''))) : null;
         if (capped) throw new WikiTreeStatus(capped.status);
       } catch (error) {
@@ -176,7 +256,10 @@ const api = (() => {
         throw error;
       }
       if (!Array.isArray(out?.items)) throw new Error('WikiTree did not return a children list.');
-      const target = new Set(keys), next = new Set(), seen = new Set(), local = scope();
+      const target = new Set(keys),
+        next = new Set(),
+        seen = new Set(),
+        local = scope();
       for (const item of out.items) {
         if (item.status && item.status !== '0') throw new WikiTreeStatus(item.status);
         const parent = Number(item.user_id ?? item.person?.Id ?? item.key);
@@ -200,7 +283,8 @@ const api = (() => {
     const rootId = resolveId(rootResult[key]?.Id ?? Object.values(rootResult)[0]?.Id, initial.local) ||
       initial.ids.find(id => people.get(id)?.Name?.toLowerCase() === key.toLowerCase());
     if (!rootId || !people.has(rootId)) throw new Error('WikiTree did not return that starting profile.');
-    let frontier = [rootId], level = 1;
+    let frontier = [rootId],
+      level = 1;
     const seen = new Set();
     const requested = generations ?? Infinity;
     onProgress(people.size, level);
@@ -226,7 +310,8 @@ const api = (() => {
       } else {
         for (const batch of chunks(frontier.filter(id => id > 0 && !seen.has(id)), RELATIVES_BATCH)) {
           for (const id of batch) seen.add(id);
-          for (const child of await getChildren(batch)) if (!seen.has(child)) next.add(child);
+          for (const child of await getChildren(batch))
+            if (!seen.has(child)) next.add(child);
           onProgress(people.size, level + 1);
         }
         // Even a child who was already visited can still have another valid parent;
@@ -247,18 +332,28 @@ const api = (() => {
     const spouseIds = new Set([...people.values()].flatMap(p => Object.keys(p.Spouses ?? {}).map(idOf))
       .filter(id => id > 0 && !people.has(id)));
     for (const batch of chunks(spouseIds, PEOPLE_BATCH)) await getPeople(batch);
-    if (!await confirmLogin({ uid: session.id }, signal, api)) throw new Error('Your WikiTree session ended while loading the family. No book was generated.');
-    return { people, rootId, lineageIds, childEdges, parentMode };
+    if (!await confirmLogin({
+      uid: session.id
+    }, signal, api)) throw new Error('Your WikiTree session ended while loading the family. No book was generated.');
+    return {
+      people,
+      rootId,
+      lineageIds,
+      childEdges,
+      parentMode
+    };
   }
 
   async function loadBiographies({
     ids,
     session,
     signal,
-    onProgress = () => {},
+    onProgress = () => { },
     api = request
   }) {
-    if (!session?.id || !await confirmLogin({ uid: session.id }, signal, api)) {
+    if (!session?.id || !await confirmLogin({
+      uid: session.id
+    }, signal, api)) {
       throw new Error('Your WikiTree session is no longer active.');
     }
 
@@ -295,9 +390,9 @@ const api = (() => {
             throw error;
           }
 
-          const wait = Number.isFinite(error.retryAfter)
-            ? Math.max(error.retryAfter, 1000)
-            : 1000 * 2 ** attempt;
+          const wait = Number.isFinite(error.retryAfter) ?
+            Math.max(error.retryAfter, 1000) :
+            1000 * 2 ** attempt;
 
           if (wait > 30000) {
             throw new Error(
@@ -339,13 +434,15 @@ const api = (() => {
         completed,
         keys.length,
         'Retrieving biographies from WikiTree (' +
-          completed + ' of ' + keys.length + ' profiles)...'
+        completed + ' of ' + keys.length + ' profiles)...'
       );
     }
 
     signal?.throwIfAborted();
 
-    if (!await confirmLogin({ uid: session.id }, signal, api)) {
+    if (!await confirmLogin({
+      uid: session.id
+    }, signal, api)) {
       throw new Error(
         'Your WikiTree session ended while retrieving biographies.'
       );
@@ -354,5 +451,16 @@ const api = (() => {
     return biographies;
   }
 
-  return { endpoint, appId, fields, request, loginURL, confirmLogin, profileKey, parentId, loadFamily, loadBiographies };
+  return {
+    endpoint,
+    appId,
+    fields,
+    request,
+    loginURL,
+    confirmLogin,
+    profileKey,
+    parentId,
+    loadFamily,
+    loadBiographies
+  };
 })();
