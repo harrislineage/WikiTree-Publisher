@@ -313,7 +313,9 @@
     const gap = 12;
     const textWidth = 504 - imageWidth - gap;
 
-    const context = document.createElement('canvas').getContext('2d');
+    const context = (typeof document === 'undefined'
+      ? new OffscreenCanvas(1, 1)
+      : document.createElement('canvas')).getContext('2d');
 
     function estimateHeight(block, width) {
       const style = bookStyles[block.style] || bookStyles.body;

@@ -169,6 +169,17 @@
       </section>
     </section>
   </main>
+  <dialog id="generation-dialog" class="border rounded shadow p-0" style="width: 560px; max-width: calc(100% - 2rem);" aria-labelledby="generation-title">
+    <div class="p-4">
+      <h2 id="generation-title" class="h4">Generating Publication</h2>
+      <ul id="generation-steps" class="list-unstyled my-3" aria-live="polite"></ul>
+      <p id="generation-message" role="status" class="mb-3"></p>
+      <div class="d-flex align-items-center justify-content-between border-top pt-3">
+        <span id="generation-elapsed" class="small text-secondary"></span>
+        <button id="generation-action" type="button" class="btn btn-secondary">Cancel</button>
+      </div>
+    </div>
+  </dialog>
   <dialog id="version-history" class="border rounded shadow p-0" aria-labelledby="version-history-title"
     style="width: 700px; max-width: calc(100% - 2rem); max-height: 85vh;">
 
@@ -451,6 +462,8 @@
     "integrity": "sha384-K/o+c7sLqkWrJ6Nkgx4WKZ7aL+IMrhlAh6OEJl3K31tGInp83v7UL/GI5Us1hh5S"
   }
 ];
+
+      window.PublisherScriptManifest = Object.freeze(scripts.map(entry => Object.freeze({...entry})));
 
       function loadScript(entry) {
         return new Promise((resolve, reject) => {

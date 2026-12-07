@@ -1,5 +1,13 @@
 # WikiTree Publisher
 
+## 2.1.0
+
+- Introduced a publication progress modal with individual processing stages, completion indicators, and elapsed time.
+- Moved publication layout and document generation into a background Web Worker to improve interface responsiveness.
+- Added cancellation support during PDF and Word generation.
+- Changed document generation to sequential processing to reduce peak memory demand.
+- Added progress reporting for marriage and spouse information retrieval.
+
 ## 2.0.4
 - Corrected colon indentation and nested list formatting.
 - Expanded the About This Publication section with source and citation guidance, the starting profile URL, and compiler identification.

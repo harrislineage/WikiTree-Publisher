@@ -323,15 +323,22 @@ const api = (() => {
       onProgress(people.size, level);
     }
     const lineageIds = new Set(people.keys());
+    onProgress(people.size, level, 'Retrieving marriage and spouse information…', 'relationships');
     // Per-person children responses need not include a child’s own marriages.
     // Refresh missing relationship fields from the same authenticated API before export.
     if (direction === 'descendants') {
       const unresolved = [...lineageIds].filter(id => id > 0 && !Object.hasOwn(people.get(id), 'Spouses'));
-      for (const batch of chunks(unresolved, PEOPLE_BATCH)) await getPeople(batch);
+      for (const batch of chunks(unresolved, PEOPLE_BATCH)) {
+        await getPeople(batch);
+        onProgress(people.size, level, 'Retrieving marriage information…', 'relationships');
+      }
     }
     const spouseIds = new Set([...people.values()].flatMap(p => Object.keys(p.Spouses ?? {}).map(idOf))
       .filter(id => id > 0 && !people.has(id)));
-    for (const batch of chunks(spouseIds, PEOPLE_BATCH)) await getPeople(batch);
+    for (const batch of chunks(spouseIds, PEOPLE_BATCH)) {
+      await getPeople(batch);
+      onProgress(people.size, level, 'Retrieving spouse information (' + people.size + ' profiles)…', 'relationships');
+    }
     if (!await confirmLogin({
       uid: session.id
     }, signal, api)) throw new Error('Your WikiTree session ended while loading the family. No book was generated.');

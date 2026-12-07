@@ -108,6 +108,130 @@ const main = (() => {
       cancel.disabled = true;
     });
 
+    const dialog = $('generation-dialog');
+    const action = $('generation-action');
+    const stepList = $('generation-steps');
+    const message = $('generation-message');
+    let timer, currentStep, rows, finished;
+    const labels = {
+      family_retrieval: 'Retrieving family profiles',
+      relationships: 'Retrieving marriage and spouse information',
+      book_creation: 'Compiling publication content',
+      biography_retrieval: 'Retrieving biographies and sources',
+      biography_processing: 'Preparing biography content',
+      image_processing: 'Processing biography images',
+      export: 'Preparing publication export',
+      fonts: 'Loading publication fonts',
+      layout: 'Calculating pagination',
+      index: 'Building table of contents and index',
+      pdf: 'Generating PDF document',
+      word: 'Generating Word document',
+      result_preparation: 'Preparing publication results'
+    };
+
+    function paintStep(id, state) {
+      const row = rows?.get(id);
+      if (!row) return;
+      const icon = row.firstElementChild;
+      icon.className = state === 'active' ? 'spinner-border spinner-border-sm text-primary' :
+        state === 'done' ? 'text-success fw-bold' :
+        state === 'failed' ? 'text-danger fw-bold' : 'text-secondary';
+      icon.textContent = {
+        done: '✓',
+        failed: '✕',
+        cancelled: '⊘',
+        pending: '○',
+        active: ''
+      }[state];
+      row.dataset.state = state;
+      row.lastElementChild.className = state === 'pending' ? 'text-secondary' : '';
+      row.setAttribute('aria-label', labels[id] + ': ' + state);
+    }
+
+    function advance(id) {
+      if (currentStep === id) return;
+      if (currentStep && rows.get(currentStep)?.dataset.state === 'active') paintStep(currentStep, 'done');
+      currentStep = id;
+      paintStep(id, 'active');
+      message.textContent = '';
+    }
+
+    function openProgress(content) {
+      finished = false;
+      currentStep = null;
+      message.textContent = '';
+      rows = new Map();
+      stepList.replaceChildren();
+      for (const [id, label] of Object.entries(labels)) {
+        if (content !== 'biographies' && /^(biography_|image_)/.test(id)) continue;
+        const row = document.createElement('li');
+        row.className = 'd-flex align-items-center gap-3 py-1';
+        const icon = document.createElement('span');
+        icon.style.minWidth = '1rem';
+        icon.setAttribute('aria-hidden', 'true');
+        const text = document.createElement('span');
+        text.textContent = label;
+        row.append(icon, text);
+        rows.set(id, row);
+        stepList.append(row);
+        paintStep(id, 'pending');
+      }
+      $('generation-title').textContent = 'Generating Publication';
+      action.textContent = 'Cancel';
+      action.className = 'btn btn-secondary';
+      action.disabled = false;
+      const start = performance.now();
+      const tick = () => {
+        const seconds = Math.floor((performance.now() - start) / 1000);
+        $('generation-elapsed').textContent = 'Elapsed: ' + Math.floor(seconds / 60) + 'm ' + seconds % 60 + 's';
+      };
+      tick();
+      timer = setInterval(tick, 1000);
+      dialog.showModal();
+    }
+
+    function finishProgress(title, detail, success) {
+      clearInterval(timer);
+      finished = true;
+      $('generation-title').textContent = title;
+      message.textContent = detail;
+      action.textContent = success ? 'View Publication' : 'Close';
+      action.className = success ? 'btn btn-primary' : 'btn btn-secondary';
+      action.disabled = false;
+    }
+
+    action.addEventListener('click', () => {
+      if (!finished) {
+        controller?.abort();
+        action.disabled = true;
+        message.textContent = 'Cancelling…';
+      } else {
+        dialog.close();
+        if (!result.hidden) {
+          $('result-title').focus({preventScroll: true});
+          result.scrollIntoView({behavior: 'smooth', block: 'start'});
+        }
+      }
+    });
+    dialog.addEventListener('cancel', event => {
+      event.preventDefault();
+      if (finished) action.click();
+    });
+    const yieldUI = () => new Promise(resolve => setTimeout(resolve, 0));
+
+    const statusObserver = new MutationObserver(() => {
+      if (!dialog.open || finished || action.disabled) return;
+
+      const detail = status.textContent.trim();
+      if (detail) message.textContent = detail;
+    });
+
+    statusObserver.observe(status, {
+      childList: true,
+      characterData: true,
+      subtree: true
+    });
+
     form.addEventListener('submit', async ev => {
       ev.preventDefault();
 
@@ -157,6 +281,7 @@ const main = (() => {
 
       function beginStage(stage) {
         diagnosticStage = stage;
+        advance(stage);
         stageStart = performance.now();
 
         report('generation_stage_started');
@@ -179,10 +304,12 @@ const main = (() => {
           $('parent-mode').value :
           'primary',
 
-        onProgress: (n, g, msg) => {
+        onProgress: (n, g, msg, step) => {
+          if (step) advance(step);
           status.textContent = msg ||
             ('Retrieving generation ' + g + ' from WikiTree (' + n + ' profiles so far)…');
 
+          message.textContent = status.textContent;
           if (diagnosticStage === 'family_retrieval') {
             if (Number.isFinite(n)) retrievedProfiles = n;
 
@@ -199,7 +326,8 @@ const main = (() => {
       };
 
       busy = true;
-      cancel.hidden = false;
+      cancel.hidden = true;
+      openProgress(content);
       cancel.disabled = false;
       $('controls').disabled = true;
       form.setAttribute('aria-busy', 'true');
@@ -215,6 +343,8 @@ const main = (() => {
         completeStage();
         beginStage('book_creation');
 
+        await yieldUI();
+        signal.throwIfAborted();
         let book = createBook(data, {
           format: formatKey,
           generations
@@ -240,6 +370,8 @@ const main = (() => {
 
           status.textContent = 'Preparing biography content...';
 
+          await yieldUI();
+          signal.throwIfAborted();
           book = createBook(data, {
             format: formatKey,
             generations,
@@ -313,7 +445,15 @@ const main = (() => {
 
         signal.throwIfAborted();
 
-        const outputs = await Promise.allSettled(exportBook(book));
+        const outputs = await Promise.allSettled(exportBook(book, {
+          signal,
+          onProgress: (stage, state) => {
+            if (state === 'active') advance(stage);
+            else paintStep(stage, state);
+          }
+        }));
+
+        signal.throwIfAborted();
 
         report('export_results', {
           message: 'PDF: ' + outputs[0].status +
@@ -376,7 +516,7 @@ const main = (() => {
         $('notices').hidden = !book.warnings.length;
         result.hidden = false;
 
-        $('result-title').focus();
+        // Focus moves to the result when the member closes the modal.
 
         if (outputs[0].status === 'fulfilled') {
           void preview.show(
@@ -397,6 +537,9 @@ const main = (() => {
         }
 
         completeStage();
+        paintStep('result_preparation', 'done');
+        finishProgress(missing >= 0 ? 'Publication Partially Complete' : 'Done!',
+          missing >= 0 ? 'One document could not be generated. The other is available.' : 'Your publication is ready.', true);
 
         report(
           missing >= 0 ?
@@ -408,6 +551,8 @@ const main = (() => {
         if (err?.name === 'AbortError') {
           report('generation_cancelled');
 
+          paintStep(currentStep, 'cancelled');
+          finishProgress('Generation Cancelled', 'Publication generation was cancelled.', false);
           showError('Generation cancelled.');
           return;
         }
@@ -416,6 +561,8 @@ const main = (() => {
           errorName: err?.name || 'UnknownError'
         });
 
+        paintStep(currentStep, 'failed');
+        finishProgress('Generation Failed', err?.message || 'Unable to generate the book.', false);
         console.error('Publisher generation failed:', err);
 
         showError(

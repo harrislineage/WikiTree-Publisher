@@ -874,7 +874,9 @@
       text: ', '
     }, a] : [a]);
   async function makePlan(book) {
+    window.PublisherWorkerProgress?.('fonts');
     await loadFont(book.font);
+    window.PublisherWorkerProgress?.('layout');
     const data = model(book);
     const headingBreaks = new Set();
     data.headingBreaks = headingBreaks;
@@ -937,6 +939,7 @@
 
       if (!changed) break;
     }
+    window.PublisherWorkerProgress?.('index');
     const headingPages = new Map();
     const personPages = new Map();
     for (const [i, page] of pages.entries()) {
