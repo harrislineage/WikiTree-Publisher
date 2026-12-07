@@ -42,7 +42,7 @@
             <button type="button" class="btn btn-link btn-sm p-0 text-secondary"
               onclick="document.getElementById('version-history').showModal()"
               aria-label="View Publisher version history">
-              <!-- VERSION-NUMBER-START -->v2.0.3<!-- VERSION-NUMBER-END -->
+              <!-- VERSION-NUMBER-START -->v2.0.4<!-- VERSION-NUMBER-END -->
             </button>
           </div>
           <p class="mb-0">Turn a branch of the shared tree into a family book you can print, share, or edit.</p>
@@ -181,6 +181,17 @@
 
     <div class="p-4 overflow-auto" style="max-height: 65vh;">
       <!-- VERSION-HISTORY-START -->
+      <h3 class="h5">2.0.4</h3>
+      <ul>
+        <li>Corrected colon indentation and nested list formatting.</li>
+        <li>Expanded the About This Publication section with source and citation guidance, the starting profile URL, and compiler identification.</li>
+        <li>Improved the About This Publication page layout with full-width content and dynamic bottom alignment.</li>
+        <li>Introduced a two-column Index of People with hanging indents and automatic pagination.</li>
+        <li>Standardized source code formatting and added file-level documentation, copyright, and Apache 2.0 license notices to improve readability and maintainability.</li>
+      </ul>
+
+      <hr>
+
       <h3 class="h5">2.0.3</h3>
       <ul>
         <li>Improved Ahnentafel handling of pedigree collapse by cross-referencing repeated ancestors rather than duplicating their complete ancestral branches.</li>
@@ -328,7 +339,7 @@
       signIn.hidden = true;
       account.textContent = 'Loading Publisher...';
 
-      const cdnBase = 'https://cdn.jsdelivr.net/gh/harrislineage/WikiTree-Publisher@ed1635bc61ce4ed5dafa3234bf49fb5e18b81042';
+      const cdnBase = 'https://cdn.jsdelivr.net/gh/harrislineage/WikiTree-Publisher@f378993646a4fc0caabb4c99d592526d3dbf20cb';
 
       window.PublisherAssets = Object.freeze({
         base: cdnBase,
@@ -393,51 +404,51 @@
   },
   {
     "path": "js/fonts.js",
-    "integrity": "sha384-nqLq7fdCafoRwNeK4CEs/2Bdcwb0hjsRggdiBG95CRw/zXpLu6EFSEezE4vrMs3T"
+    "integrity": "sha384-3M0g6qF5Ug7jpVMJhIwGMHpky3AJw9PqL3aVPMph9lpojpptPYmXxNwwreVzGEhb"
   },
   {
     "path": "js/font-picker.js",
-    "integrity": "sha384-LWoW7+MGukUD08ALNIp6QJYLvCO42ch30PZLxOB2KHNGBZ8gRfQdNHs/LCtdm5MF"
+    "integrity": "sha384-wVBNE4xrD5o3DziQ0KiLDKUIi0c9g3fbHIwpRkjKjnwoi8KNJeWe2pIOWHAN3eT0"
   },
   {
     "path": "js/book-layout.js",
-    "integrity": "sha384-eTB88zwbBmpfNv9Lh6FMYIbLOzE/ZjBj6MalcsGpM9bfD3NNFIL7ulS5aSvq9id2"
+    "integrity": "sha384-VMdMSAeXvuAHXvS++NXpq+AEbqNWcPho3Pb7P2GlKCH2UGB78wnqg0O/6LFRD44s"
   },
   {
     "path": "js/pdf-output.js",
-    "integrity": "sha384-Z9v+He//fhgWf94jasFGDlQjFj1f827+7OREqRGN6xhNJp6yI9YAX/8BIDcBpHD5"
+    "integrity": "sha384-MLdK+N8K7dfJJdtlWEAcnrFsk4tk7+Lb8raR/prx7lvpdcQBL/5rYF2oMINxKgbL"
   },
   {
     "path": "js/word-output.js",
-    "integrity": "sha384-eOjHCG8/OtUrsP0hZDvTDVmuejZQ5uXFNVfwOURHC8VMzSgxFBu1dkLnrmxOZrAa"
+    "integrity": "sha384-vgQqRlTECV8M7CMURTPvFtpWF+6MsOY8+UaAT1p/q/lLbZltJKBAoW0GOfqI2+E1"
   },
   {
     "path": "js/export.js",
-    "integrity": "sha384-W5mS4OCRiWeYkfxJ9YioWDARPKttJRhgMYk1rhzhM2EFsL14P4Z55YKwhBCJIY3B"
+    "integrity": "sha384-RUygfaDX7rJ0S/HhjVnIvx9POLT569fdjuKLiNbD7ByzDnxBrtP2AGSrs4PeWuwm"
   },
   {
     "path": "js/api.js",
-    "integrity": "sha384-0DGZt77bqFlIBMphqbpz38I8+5kE/AIjd7LiZyz3jNLqll5jcMu6Aw/hEox1/ZNQ"
+    "integrity": "sha384-16rWYAEkAYXIcmskCr8TeOLrl1s4xm//Sr94OdXDBmxuBuDnisqqg7v04QytTnbX"
   },
   {
     "path": "js/biography.js",
-    "integrity": "sha384-kWdVP8bRWotXFemDTAlY3+IqcN8/4H6aJUN/xl9DhldHpEWGqbLe5J6wsOqQTH7X"
+    "integrity": "sha384-bSexX36dzEAZwCWB+sLB7iZ9ttDLU2He87nSh162uxslIB6f2vUUtWEZFNR3FDHN"
   },
   {
     "path": "js/book.js",
-    "integrity": "sha384-Qh6B/KtXfg55LWSv/74JeYGrE6A5FpRgEEHEvQnDKWKIYL0R5ZQw2d+qt3kyb88J"
+    "integrity": "sha384-f+uOa3EE8aBJciq23PoVeL6LqEh91zBOqi2PkI8S/2nqWKTj0PNOzjT65Z7nLXRG"
   },
   {
     "path": "js/preview.js",
-    "integrity": "sha384-7kwwnLkdWZyjJpxpd5VJI69jo+LkHIURK9Tb6cglY5nCGjszmmtQG8VdUuoZE8D9"
+    "integrity": "sha384-86U4cMI2O8r4rLsaqyvMU5pojpSuK91/5LUAKNJwdbLX4T6DAaiNafUiuX5LoC2J"
   },
   {
     "path": "js/main.js",
-    "integrity": "sha384-1FSR8dm3D2HQUeXhYxlIyG9H+MKN8b+5AJVv2qPXJtYP3QVkfRosxZESEKNvtWiM"
+    "integrity": "sha384-CiMMhDlgDftj16CNcAWyZSKLWG0AfiRs1unSI5FwZbjqu12brJQqKXk3m21+0WYA"
   },
   {
     "path": "js/startup.js",
-    "integrity": "sha384-ejaa6V+RmZkMMMZLYAXZ1m+NJaX0jL+H10d+KpCh6nD2SERIYAdTr38lUTwzPbPD"
+    "integrity": "sha384-K/o+c7sLqkWrJ6Nkgx4WKZ7aL+IMrhlAh6OEJl3K31tGInp83v7UL/GI5Us1hh5S"
   }
 ];
 
