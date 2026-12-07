@@ -42,7 +42,7 @@
             <button type="button" class="btn btn-link btn-sm p-0 text-secondary"
               onclick="document.getElementById('version-history').showModal()"
               aria-label="View Publisher version history">
-              <!-- VERSION-NUMBER-START -->v2.0.4<!-- VERSION-NUMBER-END -->
+              <!-- VERSION-NUMBER-START -->v2.1.0<!-- VERSION-NUMBER-END -->
             </button>
           </div>
           <p class="mb-0">Turn a branch of the shared tree into a family book you can print, share, or edit.</p>
@@ -192,6 +192,17 @@
 
     <div class="p-4 overflow-auto" style="max-height: 65vh;">
       <!-- VERSION-HISTORY-START -->
+      <h3 class="h5">2.1.0</h3>
+      <ul>
+        <li>Introduced a publication progress modal with individual processing stages, completion indicators, and elapsed time.</li>
+        <li>Moved publication layout and document generation into a background Web Worker to improve interface responsiveness.</li>
+        <li>Added cancellation support during PDF and Word generation.</li>
+        <li>Changed document generation to sequential processing to reduce peak memory demand.</li>
+        <li>Added progress reporting for marriage and spouse information retrieval.</li>
+      </ul>
+
+      <hr>
+
       <h3 class="h5">2.0.4</h3>
       <ul>
         <li>Corrected colon indentation and nested list formatting.</li>
@@ -350,7 +361,7 @@
       signIn.hidden = true;
       account.textContent = 'Loading Publisher...';
 
-      const cdnBase = 'https://cdn.jsdelivr.net/gh/harrislineage/WikiTree-Publisher@f378993646a4fc0caabb4c99d592526d3dbf20cb';
+      const cdnBase = 'https://cdn.jsdelivr.net/gh/harrislineage/WikiTree-Publisher@d4cbc8e145c834aae81d6171e691cda3575c3e88';
 
       window.PublisherAssets = Object.freeze({
         base: cdnBase,
@@ -423,11 +434,11 @@
   },
   {
     "path": "js/book-layout.js",
-    "integrity": "sha384-VMdMSAeXvuAHXvS++NXpq+AEbqNWcPho3Pb7P2GlKCH2UGB78wnqg0O/6LFRD44s"
+    "integrity": "sha384-LZiWtRdT3pf+UTuSx9Ln3EM5+dnhfH3jXCyPkHa3GIXKLHNy015w0IJq2dDzOLOI"
   },
   {
     "path": "js/pdf-output.js",
-    "integrity": "sha384-MLdK+N8K7dfJJdtlWEAcnrFsk4tk7+Lb8raR/prx7lvpdcQBL/5rYF2oMINxKgbL"
+    "integrity": "sha384-w5Lr1S7ndxkDjeA1YjlOgqnZXgbIKq9qmdTniVQ0/I7UbwyHWTjwDSwfqplA8Kdq"
   },
   {
     "path": "js/word-output.js",
@@ -435,11 +446,11 @@
   },
   {
     "path": "js/export.js",
-    "integrity": "sha384-RUygfaDX7rJ0S/HhjVnIvx9POLT569fdjuKLiNbD7ByzDnxBrtP2AGSrs4PeWuwm"
+    "integrity": "sha384-RW8LeuOT8InVe6A1I+9FIivfmBGCl6a1ctCsWwrv3WB/q/R/5y9N9a/7kwdWpchP"
   },
   {
     "path": "js/api.js",
-    "integrity": "sha384-16rWYAEkAYXIcmskCr8TeOLrl1s4xm//Sr94OdXDBmxuBuDnisqqg7v04QytTnbX"
+    "integrity": "sha384-lV1h/qFdTLhY4VbyFXEcvCHfLbjchZ11KxK5q6Eg9iFsYeI+qta/RBEZaf+D5Z7b"
   },
   {
     "path": "js/biography.js",
@@ -455,7 +466,7 @@
   },
   {
     "path": "js/main.js",
-    "integrity": "sha384-CiMMhDlgDftj16CNcAWyZSKLWG0AfiRs1unSI5FwZbjqu12brJQqKXk3m21+0WYA"
+    "integrity": "sha384-GzoLJIm0o5W48kfIOx0H/AJOPLEEZmtIe5awqyK+D05Gakqr/lR8Y6bAcrWWbznX"
   },
   {
     "path": "js/startup.js",
