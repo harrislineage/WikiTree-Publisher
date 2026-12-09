@@ -192,6 +192,16 @@
 
     <div class="p-4 overflow-auto" style="max-height: 65vh;">
       <!-- VERSION-HISTORY-START -->
+      <h3 class="h5">v2.2.0</h3>
+      <ul>
+        <li>Added elapsed time indicators for individual publication processing stages.</li>
+        <li>Added marriage end dates to generated genealogical summaries when available.</li>
+        <li>Improved marriage ordering to display marriages chronologically.</li>
+        <li>Introduced a two-column Table of Contents to reduce whitespace and pages in larger publications.</li>
+      </ul>
+
+      <hr>
+
       <h3 class="h5">2.1.0</h3>
       <ul>
         <li>Introduced a publication progress modal with individual processing stages, completion indicators, and elapsed time.</li>
@@ -361,7 +371,7 @@
       signIn.hidden = true;
       account.textContent = 'Loading Publisher...';
 
-      const cdnBase = 'https://cdn.jsdelivr.net/gh/harrislineage/WikiTree-Publisher@d4cbc8e145c834aae81d6171e691cda3575c3e88';
+      const cdnBase = 'https://cdn.jsdelivr.net/gh/harrislineage/WikiTree-Publisher@4078544603b28bf697b781c18633ff489f6bd647';
 
       window.PublisherAssets = Object.freeze({
         base: cdnBase,
@@ -438,11 +448,11 @@
   },
   {
     "path": "js/pdf-output.js",
-    "integrity": "sha384-w5Lr1S7ndxkDjeA1YjlOgqnZXgbIKq9qmdTniVQ0/I7UbwyHWTjwDSwfqplA8Kdq"
+    "integrity": "sha384-7Y25x/H7oPByPaPHvoy/5Sj4mXfnrORDQSjOAsNrprtgkeBxrpydOWKVASZPuWo9"
   },
   {
     "path": "js/word-output.js",
-    "integrity": "sha384-vgQqRlTECV8M7CMURTPvFtpWF+6MsOY8+UaAT1p/q/lLbZltJKBAoW0GOfqI2+E1"
+    "integrity": "sha384-p2VVw13gwiyeCzqj2mwVt6KgB1dNoJqyFEYs6rI5COPKGhQdgwtIJXtZwvFXdETz"
   },
   {
     "path": "js/export.js",
@@ -458,7 +468,7 @@
   },
   {
     "path": "js/book.js",
-    "integrity": "sha384-f+uOa3EE8aBJciq23PoVeL6LqEh91zBOqi2PkI8S/2nqWKTj0PNOzjT65Z7nLXRG"
+    "integrity": "sha384-qI/z8yrM46oGk1DMDKW7lEzjhQiC0WVwnrm0ct1IU7zVVsskLi1ObHWWb6RyKeO4"
   },
   {
     "path": "js/preview.js",
@@ -466,7 +476,7 @@
   },
   {
     "path": "js/main.js",
-    "integrity": "sha384-GzoLJIm0o5W48kfIOx0H/AJOPLEEZmtIe5awqyK+D05Gakqr/lR8Y6bAcrWWbznX"
+    "integrity": "sha384-DQsULK53bv2nTwDNahUvz/ZYfY6424vubXknivRwRTyPEAfh2qRsaltmrN0jedTi"
   },
   {
     "path": "js/startup.js",
