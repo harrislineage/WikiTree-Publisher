@@ -1,6 +1,6 @@
 # WikiTree Publisher
 
-## v2.2.0
+## 2.2.0
 
 - Added elapsed time indicators for individual publication processing stages.
 - Added marriage end dates to generated genealogical summaries when available.
