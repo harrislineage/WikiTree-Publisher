@@ -113,6 +113,36 @@ const main = (() => {
     const stepList = $('generation-steps');
     const message = $('generation-message');
     let timer, currentStep, rows, finished;
+    let progressStart, stageTimes;
+
+    function formatDuration(ms) {
+      const seconds = Math.floor(Math.max(0, ms) / 1000);
+      const hours = Math.floor(seconds / 3600);
+      const minutes = Math.floor(seconds / 60) % 60;
+      const remaining = seconds % 60;
+
+      if (hours) return hours + 'h ' + minutes + 'm ' + remaining + 's';
+      if (minutes) return minutes + 'm ' + remaining + 's';
+
+      return remaining + 's';
+    }
+
+    function updateProgressTimers() {
+      const now = performance.now();
+
+      $('generation-elapsed').textContent =
+        'Elapsed: ' + formatDuration(now - progressStart);
+
+      if (!currentStep) return;
+
+      const row = rows.get(currentStep);
+      const timing = stageTimes.get(currentStep);
+
+      if (row?.dataset.state === 'active' && timing) {
+        row.lastElementChild.textContent =
+          formatDuration(now - timing.start);
+      }
+    }
     const labels = {
       family_retrieval: 'Retrieving family profiles',
       relationships: 'Retrieving marriage and spouse information',
@@ -132,10 +162,43 @@ const main = (() => {
     function paintStep(id, state) {
       const row = rows?.get(id);
       if (!row) return;
+
       const icon = row.firstElementChild;
-      icon.className = state === 'active' ? 'spinner-border spinner-border-sm text-primary' :
-        state === 'done' ? 'text-success fw-bold' :
-        state === 'failed' ? 'text-danger fw-bold' : 'text-secondary';
+      const text = row.children[1];
+      const duration = row.lastElementChild;
+      const now = performance.now();
+
+      if (state === 'active') {
+        if (!stageTimes.has(id)) {
+          stageTimes.set(id, {
+            start: now,
+            end: null
+          });
+        }
+
+        const timing = stageTimes.get(id);
+        duration.textContent = formatDuration(now - timing.start);
+
+      } else if (['done', 'failed', 'cancelled'].includes(state)) {
+        const timing = stageTimes.get(id);
+
+        if (timing) {
+          timing.end ??= now;
+
+          duration.textContent =
+            formatDuration(timing.end - timing.start);
+        }
+
+      } else if (state === 'pending') {
+        duration.textContent = '';
+      }
+
+      icon.className =
+        state === 'active' ? 'spinner-border spinner-border-sm text-primary' :
+          state === 'done' ? 'text-success fw-bold' :
+            state === 'failed' ? 'text-danger fw-bold' :
+              'text-secondary';
+
       icon.textContent = {
         done: '✓',
         failed: '✕',
@@ -143,8 +206,13 @@ const main = (() => {
         pending: '○',
         active: ''
       }[state];
+
       row.dataset.state = state;
-      row.lastElementChild.className = state === 'pending' ? 'text-secondary' : '';
+
+      text.className = state === 'pending' ?
+        'flex-grow-1 text-secondary' :
+        'flex-grow-1';
+
       row.setAttribute('aria-label', labels[id] + ': ' + state);
     }
 
@@ -157,46 +225,82 @@ const main = (() => {
     }
 
     function openProgress(content) {
+      clearInterval(timer);
+
       finished = false;
       currentStep = null;
+      progressStart = performance.now();
+      stageTimes = new Map();
+
       message.textContent = '';
       rows = new Map();
+
       stepList.replaceChildren();
+
       for (const [id, label] of Object.entries(labels)) {
-        if (content !== 'biographies' && /^(biography_|image_)/.test(id)) continue;
+        if (content !== 'biographies' &&
+          /^(biography_|image_)/.test(id)) continue;
+
         const row = document.createElement('li');
         row.className = 'd-flex align-items-center gap-3 py-1';
+
         const icon = document.createElement('span');
         icon.style.minWidth = '1rem';
+        icon.className = 'flex-shrink-0';
         icon.setAttribute('aria-hidden', 'true');
+
         const text = document.createElement('span');
+        text.className = 'flex-grow-1';
         text.textContent = label;
-        row.append(icon, text);
+
+        const duration = document.createElement('span');
+        duration.className =
+          'small text-secondary text-end flex-shrink-0 ms-auto';
+
+        duration.style.minWidth = '4.5rem';
+        duration.style.whiteSpace = 'nowrap';
+        duration.style.fontVariantNumeric = 'tabular-nums';
+
+        row.append(icon, text, duration);
+
         rows.set(id, row);
         stepList.append(row);
+
         paintStep(id, 'pending');
       }
+
       $('generation-title').textContent = 'Generating Publication';
+
       action.textContent = 'Cancel';
       action.className = 'btn btn-secondary';
       action.disabled = false;
-      const start = performance.now();
-      const tick = () => {
-        const seconds = Math.floor((performance.now() - start) / 1000);
-        $('generation-elapsed').textContent = 'Elapsed: ' + Math.floor(seconds / 60) + 'm ' + seconds % 60 + 's';
-      };
-      tick();
-      timer = setInterval(tick, 1000);
+
+      updateProgressTimers();
+
+      timer = setInterval(updateProgressTimers, 1000);
+
       dialog.showModal();
     }
 
     function finishProgress(title, detail, success) {
       clearInterval(timer);
+
+      updateProgressTimers();
+
       finished = true;
+
       $('generation-title').textContent = title;
+
       message.textContent = detail;
-      action.textContent = success ? 'View Publication' : 'Close';
-      action.className = success ? 'btn btn-primary' : 'btn btn-secondary';
+
+      action.textContent = success ?
+        'View Publication' :
+        'Close';
+
+      action.className = success ?
+        'btn btn-primary' :
+        'btn btn-secondary';
+
       action.disabled = false;
     }
 
@@ -208,8 +312,8 @@ const main = (() => {
       } else {
         dialog.close();
         if (!result.hidden) {
-          $('result-title').focus({preventScroll: true});
-          result.scrollIntoView({behavior: 'smooth', block: 'start'});
+          $('result-title').focus({ preventScroll: true });
+          result.scrollIntoView({ behavior: 'smooth', block: 'start' });
         }
       }
     });

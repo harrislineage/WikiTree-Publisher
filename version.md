@@ -1,5 +1,12 @@
 # WikiTree Publisher
 
+## v2.2.0
+
+- Added elapsed time indicators for individual publication processing stages.
+- Added marriage end dates to generated genealogical summaries when available.
+- Improved marriage ordering to display marriages chronologically.
+- Introduced a two-column Table of Contents to reduce whitespace and pages in larger publications.
+
 ## 2.1.0
 
 - Introduced a publication progress modal with individual processing stages, completion indicators, and elapsed time.

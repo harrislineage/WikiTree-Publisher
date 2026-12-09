@@ -882,19 +882,27 @@
 
   function wordContents(plan) {
     const s = bookStyles.tocLine;
-    return [wp(para(plan.tocTitle, 'navTitle')), ...plan.links.map(x => new Paragraph({
+
+    return plan.links.map(x => new Paragraph({
+      keepLines: true,
       tabStops: [{
         type: TabStopType.RIGHT,
-        position: 10070,
+        position: 4850,
         leader: LeaderType.DOT
       }],
       spacing: {
         after: 105
       },
-      children: [wt({
-        text: x.title + '\t'
-      }, s), new SimpleField('PAGEREF ' + x.id + ' \\h', String(x.page))]
-    }))];
+      children: [
+        wt({
+          text: x.title + '\t'
+        }, s),
+        new SimpleField(
+          'PAGEREF ' + x.id + ' \\h',
+          String(x.page)
+        )
+      ]
+    }));
   }
 
   function wordIndex(plan) {
@@ -968,13 +976,29 @@
           },
           children: wordNotice(book)
         },
-        ...(plan.links.length ? [{
-          properties: {
-            type: SectionType.NEXT_PAGE,
-            page: pageOptions()
+        ...(plan.links.length ? [
+          {
+            properties: {
+              type: SectionType.NEXT_PAGE,
+              page: pageOptions()
+            },
+            children: [
+              wp(para(plan.tocTitle, 'navTitle'))
+            ]
           },
-          children: wordContents(plan)
-        }] : []),
+          {
+            properties: {
+              type: SectionType.CONTINUOUS,
+              page: pageOptions(),
+              column: {
+                count: 2,
+                space: 360,
+                equalWidth: true
+              }
+            },
+            children: wordContents(plan)
+          }
+        ] : []),
         {
           properties: {
             type: SectionType.NEXT_PAGE,

@@ -314,15 +314,43 @@ const book = (() => {
   const related = (person, people, skip) => values(person.Spouses).flatMap(([id, relation]) => {
     const spouse = people.get(Number(relation?.Id ?? relation?.id ?? id));
     if (!spouse || skip(spouse)) return [];
-    const d = date(relation?.marriage_date, relation?.DataStatus?.marriage_date);
-    const where = val(relation?.marriage_location);
+
+    const d = date(
+      relation?.MarriageDate ?? relation?.marriage_date,
+      relation?.DataStatus?.MarriageDate ?? relation?.data_status?.marriage_date
+    );
+
+    const where = val(
+      relation?.MarriageLocation ?? relation?.marriage_location
+    ); const end = date(
+      relation?.MarriageEndDate ?? relation?.marriage_end_date,
+      relation?.DataStatus?.MarriageEndDate ?? relation?.data_status?.marriage_end_date
+    );
     return [{
       spouse,
       detail: join(d, where ? 'in ' + where : ''),
       d,
-      where
+      where,
+      end,
+      sortDate: val(relation?.MarriageDate ?? relation?.marriage_date)
+        .replace(/^0000.*$/, '')
     }];
+  }).sort((a, b) => {
+    const aDate = a.sortDate || '9999-99-99';
+    const bDate = b.sortDate || '9999-99-99';
+
+    return aDate.localeCompare(bDate);
   });
+
+  function marriageEndSentence(end) {
+    if (!end) return '';
+
+    const prefix = /^(before|after|about|probably|possibly)\b/.test(end) ?
+      '' :
+      /^\d{1,2} /.test(end) ? 'on ' : 'in ';
+
+    return ' The marriage ended ' + prefix + end + '.';
+  }
 
   function entry(who, people, skip, options = {}) {
     if (!who) return [];
@@ -335,11 +363,22 @@ const book = (() => {
     }
     for (const {
       spouse,
-      detail
+      detail,
+      end
     }
       of related(who, people, skip)) {
-      out.push(line([plain('Married '), personRun(spouse, skip), plain((detail ? ' ' + detail : '') + '.')]));
-      if (options.spouseVitals && vitals(spouse)) out.push(line([personRun(spouse, skip), plain(': ' + vitals(spouse))], 'spouse'));
+      out.push(line([
+        plain('Married '),
+        personRun(spouse, skip),
+        plain((detail ? ' ' + detail : '') + '.' + marriageEndSentence(end))
+      ]));
+
+      if (options.spouseVitals && vitals(spouse)) {
+        out.push(line([
+          personRun(spouse, skip),
+          plain(': ' + vitals(spouse))
+        ], 'spouse'));
+      }
     }
     return out;
   }
@@ -428,7 +467,7 @@ const book = (() => {
         }),
         ...(location ? [plain(' ' + location)] : []),
         ...((facts) => facts.length ? [plain(', who ' + facts.join(' and '))] : [])(declaration(relation.spouse)),
-        plain('.')
+        plain('.' + marriageEndSentence(relation.end))
       ];
     };
     if (marriages.length) runs.push(...marriage(marriages[0], 0, true));

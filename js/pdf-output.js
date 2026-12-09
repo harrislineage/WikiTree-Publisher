@@ -978,6 +978,7 @@
       blockPages: headingPages,
       indexPages: new Map()
     };
+    result.tocColumns = await paginateTOC(book, result);
     result.indexColumns = await paginateIndex(book, result);
     const indexNodes = indexPDF(result, 0);
     if (indexNodes.length) delete indexNodes[0].pageBreak;
@@ -991,11 +992,13 @@
     result.printedPages = pages.length + indexLayout.length;
     return result;
   }
-  const tocPDF = plan => plan.links.length ? [
-    pdfP(para(plan.tocTitle, 'navTitle', {
-      pageBreak: true
-    })),
-    ...plan.links.map(x => ({
+  const TOC_GAP = 18;
+  const TOC_WIDTH = (
+    612 - PDF_MARGINS[0] - PDF_MARGINS[2] - TOC_GAP
+  ) / 2;
+
+  function tocEntryPDF(x) {
+    return {
       columns: [{
         text: x.title,
         linkToDestination: x.id,
@@ -1006,9 +1009,152 @@
         width: 37,
         alignment: 'right'
       }],
-      style: 'tocLine'
-    }))
-  ] : [];
+      columnGap: 6,
+      style: 'tocLine',
+      unbreakable: true
+    };
+  }
+
+  async function paginateTOC(book, plan) {
+    if (!plan.links.length) return [];
+
+    const entries = plan.links.map(tocEntryPDF);
+
+    const definition = styleDoc(book, entries);
+    definition.pageSize = {
+      width: TOC_WIDTH + PDF_MARGINS[0] + PDF_MARGINS[2],
+      height: 792
+    };
+
+    // Measure each entry at its actual column width.
+    // Use temporary identifiers only for this measurement.
+    entries.forEach((entry, i) => {
+      entry.columns[0].id = 'toc_measure_' + i;
+    });
+
+    const measured = await layouts(definition);
+    const heights = new Map();
+
+    for (const page of measured) {
+      for (const { type, item } of page.items) {
+        if (type !== 'line' || !item.id?.startsWith('toc_measure_')) {
+          continue;
+        }
+
+        heights.set(
+          item.id,
+          (heights.get(item.id) || 0) + item.getHeight()
+        );
+      }
+    }
+
+    const heading = await layouts(styleDoc(book, [
+      pdfP(para(plan.tocTitle, 'navTitle'))
+    ]));
+
+    let headingBottom = PDF_MARGINS[1];
+
+    for (const { type, item } of heading[0].items) {
+      if (type === 'line') {
+        headingBottom = Math.max(
+          headingBottom,
+          item.y + item.getHeight()
+        );
+      }
+    }
+
+    const headingHeight =
+      headingBottom - PDF_MARGINS[1] +
+      bookStyles.navTitle.margin[3];
+
+    const available =
+      792 - PDF_MARGINS[1] - PDF_MARGINS[3];
+
+    const heightOf = i =>
+      Math.max(
+        heights.get('toc_measure_' + i) || 0,
+        bookStyles.tocLine.size * 1.4
+      ) + bookStyles.tocLine.margin[3] + 2;
+
+    const pages = [];
+    let i = 0;
+
+    while (i < entries.length) {
+      const capacity = available -
+        (pages.length === 0 ? headingHeight : 0) - 12;
+
+      const columns = [[], []];
+
+      for (const column of columns) {
+        let used = 0;
+
+        while (i < entries.length) {
+          const height = heightOf(i);
+
+          if (column.length && used + height > capacity) {
+            break;
+          }
+
+          column.push(i++);
+          used += height;
+        }
+      }
+
+      pages.push(columns);
+    }
+
+    // Balance the final page without changing reading order.
+    const remaining = pages.at(-1).flat();
+
+    if (remaining.length > 1) {
+      const total = remaining.reduce(
+        (sum, i) => sum + heightOf(i), 0
+      );
+
+      let best = 1;
+      let difference = Infinity;
+      let leftHeight = 0;
+
+      for (let j = 1; j < remaining.length; j++) {
+        leftHeight += heightOf(remaining[j - 1]);
+
+        const delta = Math.abs(total - 2 * leftHeight);
+
+        if (delta < difference) {
+          difference = delta;
+          best = j;
+        }
+      }
+
+      pages[pages.length - 1] = [
+        remaining.slice(0, best),
+        remaining.slice(best)
+      ];
+    }
+
+    return pages;
+  }
+
+  function tocPDF(plan) {
+    if (!plan.links.length) return [];
+
+    return plan.tocColumns.flatMap((columns, page) => [
+      ...(page === 0 ? [
+        pdfP(para(plan.tocTitle, 'navTitle', {
+          pageBreak: true
+        }))
+      ] : []),
+
+      {
+        ...(page > 0 ? { pageBreak: 'before' } : {}),
+        columnGap: TOC_GAP,
+        columns: columns.map(column => ({
+          width: TOC_WIDTH,
+          stack: column.map(i => tocEntryPDF(plan.links[i]))
+        }))
+      }
+    ]);
+  }
   const INDEX_GAP = 18;
   const INDEX_WIDTH = (612 - PDF_MARGINS[0] -
     PDF_MARGINS[2] - INDEX_GAP) / 2;
