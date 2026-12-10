@@ -60,6 +60,10 @@
   }
 
   function renderSession(session) {
+    account.textContent = session ?
+      'Signed in as ' + session.name + '.' :
+      'Log in to use the profiles your WikiTree account can access.';
+
     signIn.hidden = Boolean(session);
     signOut.hidden = !session;
 
@@ -75,6 +79,7 @@
 
     signingOut = true;
     message('');
+    account.textContent = 'Signing out\u2026';
 
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), 15000);
@@ -116,6 +121,10 @@
     if (!authcode && (!saved?.id || !saved?.name)) {
       return null;
     }
+
+    account.textContent = authcode ?
+      'Confirming WikiTree sign-in\u2026' :
+      'Checking WikiTree sign-in\u2026';
 
     signIn.hidden = true;
 

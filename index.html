@@ -2,6 +2,12 @@
 <html lang="en">
 
 <head>
+  <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-N94JMB9Q"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag() { dataLayer.push(arguments); }
+    gtag('js', new Date());
+  </script>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="referrer" content="no-referrer">
@@ -42,9 +48,10 @@
             <button type="button" class="btn btn-link btn-sm p-0 text-secondary"
               onclick="document.getElementById('version-history').showModal()"
               aria-label="View Publisher version history">
-              <!-- VERSION-NUMBER-START -->v2.2.1 (STAGING)<!-- VERSION-NUMBER-END -->
+              <!-- VERSION-NUMBER-START -->v2.2.1<!-- VERSION-NUMBER-END -->
             </button>
           </div>
+          <p class="mb-0">Turn a branch of the shared tree into a family book you can print, share, or edit.</p>
         </div>
       </div>
     </header>
@@ -52,15 +59,16 @@
       <section class="col-12 col-lg-8" aria-label="Build your book">
         <div class="p-3 p-md-4 border rounded">
           <section aria-label="WikiTree sign-in" class="mb-4">
+            <p id="account" class="mb-2">Log in to use the profiles your WikiTree account can access.</p>
             <a id="sign-in" class="btn btn-primary"
               href="https://api.wikitree.com/api.php?action=clientLogin&amp;appId=WikiTreePublisher&amp;returnURL=https%3A%2F%2Fapps.wikitree.com%2Fapps%2Fharris5439%2FPublisher%2F">Log
               In to WikiTree</a>
-            <a id="sign-out" class="btn btn-utility float-end" hidden>Log out of the WikiTree API</a>
+            <a id="sign-out" class="small" hidden>Log out of the WikiTree API</a>
           </section>
           <div id="startup-error" role="alert" class="alert alert-danger mb-3" hidden></div>
           <form id="book-form" hidden>
             <fieldset id="controls">
-              <legend>Publication Setup</legend>
+              <legend>Book Settings</legend>
               <div class="row align-items-center mb-3">
                 <label for="profile-key" class="col-12 col-md-4 col-form-label">Starting Profile</label>
                 <div class="col-12 col-md-8">
@@ -110,6 +118,16 @@
                 </div>
               </div>
 
+              <div class="row align-items-center mb-3">
+                <label for="publication-font" class="col-12 col-md-4 col-form-label">Publication Font</label>
+                <div class="col-12 col-md-8">
+                  <select id="publication-font" name="publication-font" class="form-select">
+                    <option value="serif">Serif (Traditional)</option>
+                    <option value="sans">Sans-serif (Modern)</option>
+                  </select>
+                </div>
+              </div>
+
               <p id="sharing-notice" class="small mb-3">This publication may contain private information accessible to
                 you as a WikiTree member. Please review its contents before sharing or distributing it.</p>
               <button class="btn btn-primary" type="submit" aria-describedby="sharing-notice">Generate Book</button>
@@ -122,16 +140,13 @@
       </section>
       <aside class="col-12 col-lg-4">
         <div class="p-3 p-md-4 bg-light border rounded h-100">
-          <h2 class="h4">Advanced Settings</h2>
-          <div id="advanced-settings">
-            <div class="mb-3">
-              <label for="publication-font" class="form-label">Publication Font</label>
-              <select id="publication-font" name="publication-font" class="form-select">
-                <option value="serif">Serif (Traditional)</option>
-                <option value="sans">Sans-serif (Modern)</option>
-              </select>
-            </div>
-          </div>
+          <h2 class="h4">Publication Types</h2>
+          <dl class="mb-0">
+            <dt>Ancestors</dt>
+            <dd>Document a person's ancestry through successive generations of parents and grandparents.</dd>
+            <dt>Descendants</dt>
+            <dd>Document a person's descendants through successive generations of children and grandchildren.</dd>
+          </dl>
         </div>
       </aside>
     </div>
@@ -368,8 +383,9 @@
       const startupError = document.getElementById('startup-error');
 
       signIn.hidden = true;
+      account.textContent = 'Loading Publisher...';
 
-      const cdnBase = 'https://cdn.jsdelivr.net/gh/harrislineage/WikiTree-Publisher@21e2b9dedf4b8e223c8d79b887e66bd0f426563a';
+      const cdnBase = 'https://cdn.jsdelivr.net/gh/harrislineage/WikiTree-Publisher@17d912b458af07fb69c421bdd49ac66ffea4f182';
 
       window.PublisherAssets = Object.freeze({
         base: cdnBase,
@@ -478,7 +494,7 @@
   },
   {
     "path": "js/startup.js",
-    "integrity": "sha384-YTiyTDixb0lSvUkdNPS+ZMsc6/JnhXemNcysa21KUZqVPeTThB0MyB97j8Z6Ibfn"
+    "integrity": "sha384-K/o+c7sLqkWrJ6Nkgx4WKZ7aL+IMrhlAh6OEJl3K31tGInp83v7UL/GI5Us1hh5S"
   }
 ];
 
