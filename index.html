@@ -42,7 +42,7 @@
             <button type="button" class="btn btn-link btn-sm p-0 text-secondary"
               onclick="document.getElementById('version-history').showModal()"
               aria-label="View Publisher version history">
-              <!-- VERSION-NUMBER-START -->v2.2.0<!-- VERSION-NUMBER-END -->
+              <!-- VERSION-NUMBER-START -->v2.2.1 (STAGING)<!-- VERSION-NUMBER-END -->
             </button>
           </div>
         </div>
@@ -191,6 +191,13 @@
 
     <div class="p-4 overflow-auto" style="max-height: 65vh;">
       <!-- VERSION-HISTORY-START -->
+      <h3 class="h5">2.2.1</h3>
+      <ul>
+        <li>Enhanced pedigree charts with marriage dates and separate lines for birth, marriage, and death dates.</li>
+      </ul>
+
+      <hr>
+
       <h3 class="h5">2.2.0</h3>
       <ul>
         <li>Added elapsed time indicators for individual publication processing stages.</li>
@@ -369,7 +376,7 @@
 
       signIn.hidden = true;
 
-      const cdnBase = 'https://cdn.jsdelivr.net/gh/harrislineage/WikiTree-Publisher@b53ba2c4c830ac409f82043408c29293d2af8e67';
+      const cdnBase = 'https://cdn.jsdelivr.net/gh/harrislineage/WikiTree-Publisher@509877a0193950cee70ee9e8234331a701bfea19';
 
       window.PublisherAssets = Object.freeze({
         base: cdnBase,
@@ -466,7 +473,7 @@
   },
   {
     "path": "js/book.js",
-    "integrity": "sha384-qI/z8yrM46oGk1DMDKW7lEzjhQiC0WVwnrm0ct1IU7zVVsskLi1ObHWWb6RyKeO4"
+    "integrity": "sha384-AYQZScqzdpk7zpCTFlkTGDFDKD85Im3399ROzzhTmZn6wNyLH4ZNgGQUXw5fTvjO"
   },
   {
     "path": "js/preview.js",
@@ -478,7 +485,7 @@
   },
   {
     "path": "js/startup.js",
-    "integrity": "sha384-K/o+c7sLqkWrJ6Nkgx4WKZ7aL+IMrhlAh6OEJl3K31tGInp83v7UL/GI5Us1hh5S"
+    "integrity": "sha384-LcR4wMNrtvu2BY+jbErXqdwapECxQYkQ3UIa0GCqLMsBd9yonWfoJ5KLVXC+HxUG"
   }
 ];
 
