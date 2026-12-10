@@ -118,10 +118,6 @@
       return null;
     }
 
-    account.textContent = authcode ?
-      'Confirming WikiTree sign-in\u2026' :
-      'Checking WikiTree sign-in\u2026';
-
     signIn.hidden = true;
 
     const controller = new AbortController();
