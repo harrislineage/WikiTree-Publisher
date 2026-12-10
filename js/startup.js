@@ -60,10 +60,6 @@
   }
 
   function renderSession(session) {
-    account.textContent = session ?
-      'Signed in as ' + session.name + '.' :
-      'Log in to use the profiles your WikiTree account can access.';
-
     signIn.hidden = Boolean(session);
     signOut.hidden = !session;
 

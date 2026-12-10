@@ -516,6 +516,62 @@ const book = (() => {
       }) => skip(p))) warnings.push('WikiTree did not return a name for some profiles.');
       if (format === 'pedigree') {
         const byNumber = new Map(rows.map(x => [x.n, x]));
+
+        // Cache by ancestral couple, not by profile ID.
+        const pedigreeMarriages = new Map();
+
+        const marriageBetween = (person, spouse) => {
+          if (!person || !spouse || skip(person) || skip(spouse)) {
+            return '';
+          }
+
+          if (!person.Id || !spouse.Id || person.Id === spouse.Id) {
+            return '';
+          }
+
+          for (const [id, relation] of values(person.Spouses)) {
+            const spouseId = Number(
+              relation?.Id ?? relation?.id ?? id
+            );
+
+            if (spouseId !== Number(spouse.Id)) continue;
+
+            const marriageDate = date(
+              relation?.MarriageDate ?? relation?.marriage_date,
+              relation?.DataStatus?.MarriageDate ??
+                relation?.data_status?.marriage_date
+            );
+
+            if (marriageDate) return marriageDate;
+          }
+
+          return '';
+        };
+
+        const pedigreeMarriage = number => {
+          // The original starting profile has no relevant spouse.
+          if (number === 1n) return '';
+
+          // Even and odd Ahnentafel numbers form parental pairs.
+          const fatherNumber = number - number % 2n;
+
+          if (pedigreeMarriages.has(fatherNumber)) {
+            return pedigreeMarriages.get(fatherNumber);
+          }
+
+          const father = byNumber.get(fatherNumber)?.p;
+          const mother = byNumber.get(fatherNumber + 1n)?.p;
+
+          // Use the same marriage date for both parents.
+          // Check both relationship records if necessary.
+          const marriageDate =
+            marriageBetween(father, mother) ||
+            marriageBetween(mother, father);
+
+          pedigreeMarriages.set(fatherNumber, marriageDate);
+
+          return marriageDate;
+        };
         for (const {
           n,
           g,
@@ -538,7 +594,13 @@ const book = (() => {
               group.push({
                 n: safeNumber(number),
                 name: who ? hideName(who) : 'Not available',
-                dates: join(b ? 'b. ' + b : '', d ? 'd. ' + d : ''),
+                dates: [
+                  b ? 'b. ' + b : '',
+                  pedigreeMarriage(number)
+                    ? 'm. ' + pedigreeMarriage(number)
+                    : '',
+                  d ? 'd. ' + d : ''
+                ].filter(Boolean).join('\n'),
                 url: who && !skip(who) ? profileURL(who) : '',
                 person: who && !skip(who) ? identity(who) : undefined
               });
