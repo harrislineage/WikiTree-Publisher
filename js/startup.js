@@ -75,7 +75,6 @@
 
     signingOut = true;
     message('');
-    account.textContent = 'Signing out\u2026';
 
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), 15000);

@@ -42,7 +42,7 @@
             <button type="button" class="btn btn-link btn-sm p-0 text-secondary"
               onclick="document.getElementById('version-history').showModal()"
               aria-label="View Publisher version history">
-              <!-- VERSION-NUMBER-START -->v2.2.1 (STAGING)<!-- VERSION-NUMBER-END -->
+              <!-- VERSION-NUMBER-START -->v2.2.0<!-- VERSION-NUMBER-END -->
             </button>
           </div>
         </div>
@@ -184,13 +184,6 @@
 
     <div class="p-4 overflow-auto" style="max-height: 65vh;">
       <!-- VERSION-HISTORY-START -->
-      <h3 class="h5">2.2.1</h3>
-      <ul>
-        <li>Enhanced pedigree charts with marriage dates and separate lines for birth, marriage, and death dates.</li>
-      </ul>
-
-      <hr>
-
       <h3 class="h5">2.2.0</h3>
       <ul>
         <li>Added elapsed time indicators for individual publication processing stages.</li>
@@ -203,8 +196,10 @@
 
       <h3 class="h5">2.1.0</h3>
       <ul>
-        <li>Introduced a publication progress modal with individual processing stages, completion indicators, and elapsed time.</li>
-        <li>Moved publication layout and document generation into a background Web Worker to improve interface responsiveness.</li>
+        <li>Introduced a publication progress modal with individual processing stages, completion indicators, and
+          elapsed time.</li>
+        <li>Moved publication layout and document generation into a background Web Worker to improve interface
+          responsiveness.</li>
         <li>Added cancellation support during PDF and Word generation.</li>
         <li>Changed document generation to sequential processing to reduce peak memory demand.</li>
         <li>Added progress reporting for marriage and spouse information retrieval.</li>
@@ -215,25 +210,30 @@
       <h3 class="h5">2.0.4</h3>
       <ul>
         <li>Corrected colon indentation and nested list formatting.</li>
-        <li>Expanded the About This Publication section with source and citation guidance, the starting profile URL, and compiler identification.</li>
+        <li>Expanded the About This Publication section with source and citation guidance, the starting profile URL, and
+          compiler identification.</li>
         <li>Improved the About This Publication page layout with full-width content and dynamic bottom alignment.</li>
         <li>Introduced a two-column Index of People with hanging indents and automatic pagination.</li>
-        <li>Standardized source code formatting and added file-level documentation, copyright, and Apache 2.0 license notices to improve readability and maintainability.</li>
+        <li>Standardized source code formatting and added file-level documentation, copyright, and Apache 2.0 license
+          notices to improve readability and maintainability.</li>
       </ul>
 
       <hr>
 
       <h3 class="h5">2.0.3</h3>
       <ul>
-        <li>Improved Ahnentafel handling of pedigree collapse by cross-referencing repeated ancestors rather than duplicating their complete ancestral branches.</li>
-        <li>Corrected excessive memory consumption during Ahnentafel publication generation caused by repeated ancestral branch expansion.</li>
+        <li>Improved Ahnentafel handling of pedigree collapse by cross-referencing repeated ancestors rather than
+          duplicating their complete ancestral branches.</li>
+        <li>Corrected excessive memory consumption during Ahnentafel publication generation caused by repeated ancestral
+          branch expansion.</li>
       </ul>
 
       <hr>
 
       <h3 class="h5">2.0.2</h3>
       <ul>
-        <li>Moved all application JavaScript, stylesheets, fonts, and PDF preview worker resources to the pinned GitHub CDN release to prevent WikiTree Apps Server WAF challenges from interrupting application operation.</li>
+        <li>Moved all application JavaScript, stylesheets, fonts, and PDF preview worker resources to the pinned GitHub
+          CDN release to prevent WikiTree Apps Server WAF challenges from interrupting application operation.</li>
         <li>Extended release integrity verification to all application runtime assets.</li>
       </ul>
 
@@ -241,8 +241,10 @@
 
       <h3 class="h5">2.0.1</h3>
       <ul>
-        <li>Added diagnostic logging for application initialization, profile retrieval, font loading, and publication generation.</li>
-        <li>Added automatic CDN fallback for application scripts that cannot be loaded from the WikiTree Apps Server.</li>
+        <li>Added diagnostic logging for application initialization, profile retrieval, font loading, and publication
+          generation.</li>
+        <li>Added automatic CDN fallback for application scripts that cannot be loaded from the WikiTree Apps Server.
+        </li>
         <li>Added integrity verification for application scripts.</li>
         <li>Automated synchronization of the application version number and version history during releases.</li>
       </ul>
@@ -251,7 +253,8 @@
 
       <h3 class="h5">2.0.0</h3>
       <ul>
-        <li>Added an option to include actual WikiTree profile biographies and sources instead of generated genealogical summaries.</li>
+        <li>Added an option to include actual WikiTree profile biographies and sources instead of generated genealogical
+          summaries.</li>
         <li>Added support for biography images, captions, tables, hyperlinks, and inline citations.</li>
         <li>Updated profile inclusion to respect the authenticated member&#39;s WikiTree access permissions.</li>
         <li>Removed application-imposed profile count and processing time limits.</li>
@@ -268,21 +271,25 @@
         <li>Improved decorative line rendering in Word documents.</li>
         <li>Improved pagination handling for person headings.</li>
         <li>Removed the automatic field-update prompt when opening Word documents.</li>
-        <li>Added a Parent Relationships option for ancestor publications to follow biological parents (the default) or primary parents.</li>
+        <li>Added a Parent Relationships option for ancestor publications to follow biological parents (the default) or
+          primary parents.</li>
       </ul>
 
       <hr>
 
       <h3 class="h5">1.5.0</h3>
       <ul>
-        <li>Added Serif (Traditional) and Sans-serif (Modern) font choices. Fixed a font-registration error that could prevent serif PDFs from generating.</li>
+        <li>Added Serif (Traditional) and Sans-serif (Modern) font choices. Fixed a font-registration error that could
+          prevent serif PDFs from generating.</li>
       </ul>
 
       <hr>
 
-      <h3 class="h5">1.4.4 <a href="https://www.wikitree.com/g2g/2115066" target="_blank" rel="noopener noreferrer">G2G Announcement</a></h3>
+      <h3 class="h5">1.4.4 <a href="https://www.wikitree.com/g2g/2115066" target="_blank" rel="noopener noreferrer">G2G
+          Announcement</a></h3>
       <ul>
-        <li>Replaced the minified bundle with HTML, separate JavaScript files, and a vendor folder (modules were being trapped by WAF).</li>
+        <li>Replaced the minified bundle with HTML, separate JavaScript files, and a vendor folder (modules were being
+          trapped by WAF).</li>
         <li>Deferred PDF and Word libraries until book generation and the preview library until needed.</li>
       </ul>
 
@@ -290,45 +297,53 @@
 
       <h3 class="h5">1.4.3</h3>
       <ul>
-        <li>Made the login button available without waiting for the book tools. Added explicit errors for failed sign-in checks and book tools that could not load.</li>
+        <li>Made the login button available without waiting for the book tools. Added explicit errors for failed sign-in
+          checks and book tools that could not load.</li>
       </ul>
 
       <hr>
 
       <h3 class="h5">1.4.2</h3>
       <ul>
-        <li>Started each generation heading on a new page in Register and Modified Register books. Children listed only with their parents stayed there, without extra blank pages.</li>
+        <li>Started each generation heading on a new page in Register and Modified Register books. Children listed only
+          with their parents stayed there, without extra blank pages.</li>
       </ul>
 
       <hr>
 
       <h3 class="h5">1.4.1</h3>
       <ul>
-        <li>Fixed the contents in Register and Modified Register books when the final generation appeared only in its parents&#39; child lists. The contents now point to the page where those children first appear.</li>
+        <li>Fixed the contents in Register and Modified Register books when the final generation appeared only in its
+          parents&#39; child lists. The contents now point to the page where those children first appear.</li>
       </ul>
 
       <hr>
 
       <h3 class="h5">1.4.0</h3>
       <ul>
-        <li>Replaced large WikiTree API requests with smaller batches. Removed the fixed generation cap: leave the field blank for all available generations.</li>
-        <li>Added cancellation and clear errors for books that exceed export limits, rather than producing a partial book.</li>
+        <li>Replaced large WikiTree API requests with smaller batches. Removed the fixed generation cap: leave the field
+          blank for all available generations.</li>
+        <li>Added cancellation and clear errors for books that exceed export limits, rather than producing a partial
+          book.</li>
       </ul>
 
       <hr>
 
       <h3 class="h5">1.3.0</h3>
       <ul>
-        <li>Replaced the living-profile checkbox with a privacy notice. Books use information available to the signed-in WikiTree API session, with Unlisted profiles excluded.</li>
+        <li>Replaced the living-profile checkbox with a privacy notice. Books use information available to the signed-in
+          WikiTree API session, with Unlisted profiles excluded.</li>
       </ul>
 
       <hr>
 
       <h3 class="h5">1.2.0</h3>
       <ul>
-        <li>Redesigned the cover and added a bottom-aligned publication notice, book-title footers, and page numbering that starts with the genealogy pages.</li>
+        <li>Redesigned the cover and added a bottom-aligned publication notice, book-title footers, and page numbering
+          that starts with the genealogy pages.</li>
         <li>Added format-specific contents, a List of Charts, and an Index of People.</li>
-        <li>Revised the NEHGS Register layout with family sketches, small-cap names, superscript lineage, and separate columns for child numbers.</li>
+        <li>Revised the NEHGS Register layout with family sketches, small-cap names, superscript lineage, and separate
+          columns for child numbers.</li>
       </ul>
 
       <hr>
@@ -343,7 +358,8 @@
 
       <h3 class="h5">1.0.0</h3>
       <ul>
-        <li>First Publisher build. Generate a print-ready PDF or editable Word book from an ancestor or descendant branch using signed-in WikiTree account.</li>
+        <li>First Publisher build. Generate a print-ready PDF or editable Word book from an ancestor or descendant
+          branch using signed-in WikiTree account.</li>
         <li>Included Ahnentafel, Pedigree, Register (NEHGS), Modified Register (NGSQ), Henry, and d&#39;Aboville.</li>
       </ul>
       <!-- VERSION-HISTORY-END -->
@@ -369,7 +385,7 @@
 
       signIn.hidden = true;
 
-      const cdnBase = 'https://cdn.jsdelivr.net/gh/harrislineage/WikiTree-Publisher@59566997deac55a614c4f4cec670d810afc2a3ba';
+      const cdnBase = 'https://cdn.jsdelivr.net/gh/harrislineage/WikiTree-Publisher@b53ba2c4c830ac409f82043408c29293d2af8e67';
 
       window.PublisherAssets = Object.freeze({
         base: cdnBase,
@@ -420,67 +436,67 @@
 
       diagnostic('startup_started');
       const scripts = [
-  {
-    "path": "vendor/pdfmake.js",
-    "integrity": "sha384-qb9zGSCyZbq6uQPR6nVamzjEHL4dslOoJTxUL3Ti0EbyK5/FMP6CqpVbnWXnRBPv"
-  },
-  {
-    "path": "vendor/docx.js",
-    "integrity": "sha384-D3FLbleEyGZ6Qi3Z7BpduiWIc58TUsY4oPB2wh5C/2hP6JSxRn7TSe3nT5EsKa2U"
-  },
-  {
-    "path": "vendor/pdfjs.js",
-    "integrity": "sha384-jFR6rJ2lCBvIwMES3rAgwjo4cnACNPQ4rqfmnZIFEzUr3c7O/rvi46bCaCABxUCX"
-  },
-  {
-    "path": "js/fonts.js",
-    "integrity": "sha384-3M0g6qF5Ug7jpVMJhIwGMHpky3AJw9PqL3aVPMph9lpojpptPYmXxNwwreVzGEhb"
-  },
-  {
-    "path": "js/font-picker.js",
-    "integrity": "sha384-wVBNE4xrD5o3DziQ0KiLDKUIi0c9g3fbHIwpRkjKjnwoi8KNJeWe2pIOWHAN3eT0"
-  },
-  {
-    "path": "js/book-layout.js",
-    "integrity": "sha384-LZiWtRdT3pf+UTuSx9Ln3EM5+dnhfH3jXCyPkHa3GIXKLHNy015w0IJq2dDzOLOI"
-  },
-  {
-    "path": "js/pdf-output.js",
-    "integrity": "sha384-7Y25x/H7oPByPaPHvoy/5Sj4mXfnrORDQSjOAsNrprtgkeBxrpydOWKVASZPuWo9"
-  },
-  {
-    "path": "js/word-output.js",
-    "integrity": "sha384-p2VVw13gwiyeCzqj2mwVt6KgB1dNoJqyFEYs6rI5COPKGhQdgwtIJXtZwvFXdETz"
-  },
-  {
-    "path": "js/export.js",
-    "integrity": "sha384-RW8LeuOT8InVe6A1I+9FIivfmBGCl6a1ctCsWwrv3WB/q/R/5y9N9a/7kwdWpchP"
-  },
-  {
-    "path": "js/api.js",
-    "integrity": "sha384-lV1h/qFdTLhY4VbyFXEcvCHfLbjchZ11KxK5q6Eg9iFsYeI+qta/RBEZaf+D5Z7b"
-  },
-  {
-    "path": "js/biography.js",
-    "integrity": "sha384-bSexX36dzEAZwCWB+sLB7iZ9ttDLU2He87nSh162uxslIB6f2vUUtWEZFNR3FDHN"
-  },
-  {
-    "path": "js/book.js",
-    "integrity": "sha384-AYQZScqzdpk7zpCTFlkTGDFDKD85Im3399ROzzhTmZn6wNyLH4ZNgGQUXw5fTvjO"
-  },
-  {
-    "path": "js/preview.js",
-    "integrity": "sha384-86U4cMI2O8r4rLsaqyvMU5pojpSuK91/5LUAKNJwdbLX4T6DAaiNafUiuX5LoC2J"
-  },
-  {
-    "path": "js/main.js",
-    "integrity": "sha384-DQsULK53bv2nTwDNahUvz/ZYfY6424vubXknivRwRTyPEAfh2qRsaltmrN0jedTi"
-  },
-  {
-    "path": "js/startup.js",
-    "integrity": "sha384-LcR4wMNrtvu2BY+jbErXqdwapECxQYkQ3UIa0GCqLMsBd9yonWfoJ5KLVXC+HxUG"
-  }
-];
+        {
+          "path": "vendor/pdfmake.js",
+          "integrity": "sha384-qb9zGSCyZbq6uQPR6nVamzjEHL4dslOoJTxUL3Ti0EbyK5/FMP6CqpVbnWXnRBPv"
+        },
+        {
+          "path": "vendor/docx.js",
+          "integrity": "sha384-D3FLbleEyGZ6Qi3Z7BpduiWIc58TUsY4oPB2wh5C/2hP6JSxRn7TSe3nT5EsKa2U"
+        },
+        {
+          "path": "vendor/pdfjs.js",
+          "integrity": "sha384-jFR6rJ2lCBvIwMES3rAgwjo4cnACNPQ4rqfmnZIFEzUr3c7O/rvi46bCaCABxUCX"
+        },
+        {
+          "path": "js/fonts.js",
+          "integrity": "sha384-3M0g6qF5Ug7jpVMJhIwGMHpky3AJw9PqL3aVPMph9lpojpptPYmXxNwwreVzGEhb"
+        },
+        {
+          "path": "js/font-picker.js",
+          "integrity": "sha384-wVBNE4xrD5o3DziQ0KiLDKUIi0c9g3fbHIwpRkjKjnwoi8KNJeWe2pIOWHAN3eT0"
+        },
+        {
+          "path": "js/book-layout.js",
+          "integrity": "sha384-LZiWtRdT3pf+UTuSx9Ln3EM5+dnhfH3jXCyPkHa3GIXKLHNy015w0IJq2dDzOLOI"
+        },
+        {
+          "path": "js/pdf-output.js",
+          "integrity": "sha384-7Y25x/H7oPByPaPHvoy/5Sj4mXfnrORDQSjOAsNrprtgkeBxrpydOWKVASZPuWo9"
+        },
+        {
+          "path": "js/word-output.js",
+          "integrity": "sha384-p2VVw13gwiyeCzqj2mwVt6KgB1dNoJqyFEYs6rI5COPKGhQdgwtIJXtZwvFXdETz"
+        },
+        {
+          "path": "js/export.js",
+          "integrity": "sha384-RW8LeuOT8InVe6A1I+9FIivfmBGCl6a1ctCsWwrv3WB/q/R/5y9N9a/7kwdWpchP"
+        },
+        {
+          "path": "js/api.js",
+          "integrity": "sha384-lV1h/qFdTLhY4VbyFXEcvCHfLbjchZ11KxK5q6Eg9iFsYeI+qta/RBEZaf+D5Z7b"
+        },
+        {
+          "path": "js/biography.js",
+          "integrity": "sha384-bSexX36dzEAZwCWB+sLB7iZ9ttDLU2He87nSh162uxslIB6f2vUUtWEZFNR3FDHN"
+        },
+        {
+          "path": "js/book.js",
+          "integrity": "sha384-qI/z8yrM46oGk1DMDKW7lEzjhQiC0WVwnrm0ct1IU7zVVsskLi1ObHWWb6RyKeO4"
+        },
+        {
+          "path": "js/preview.js",
+          "integrity": "sha384-86U4cMI2O8r4rLsaqyvMU5pojpSuK91/5LUAKNJwdbLX4T6DAaiNafUiuX5LoC2J"
+        },
+        {
+          "path": "js/main.js",
+          "integrity": "sha384-DQsULK53bv2nTwDNahUvz/ZYfY6424vubXknivRwRTyPEAfh2qRsaltmrN0jedTi"
+        },
+        {
+          "path": "js/startup.js",
+          "integrity": "sha384-K/o+c7sLqkWrJ6Nkgx4WKZ7aL+IMrhlAh6OEJl3K31tGInp83v7UL/GI5Us1hh5S"
+        }
+      ];
 
       window.PublisherScriptManifest = Object.freeze(scripts.map(entry => Object.freeze({ ...entry })));
 
