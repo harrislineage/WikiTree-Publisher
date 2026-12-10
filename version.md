@@ -1,5 +1,9 @@
 # WikiTree Publisher
 
+## 2.2.1
+
+- Enhanced pedigree charts with marriage dates and separate lines for birth, marriage, and death dates.
+
 ## 2.2.0
 
 - Added elapsed time indicators for individual publication processing stages.
@@ -16,6 +20,7 @@
 - Added progress reporting for marriage and spouse information retrieval.
 
 ## 2.0.4
+
 - Corrected colon indentation and nested list formatting.
 - Expanded the About This Publication section with source and citation guidance, the starting profile URL, and compiler identification.
 - Improved the About This Publication page layout with full-width content and dynamic bottom alignment.
