@@ -189,7 +189,7 @@
         "ancestorSubtitlePlural": "{count} generaciones de antepasados",
         "descendantSubtitleSingle": "{count} generación de descendientes",
         "descendantSubtitlePlural": "{count} generaciones de descendientes",
-        "publicationDate": "{day} de {month} de {year}",
+        "publicationDate": "{day} de {month} de {year}"
     },
     "startup": {
         "signedInAs": "Sesión iniciada como {name}.",
@@ -263,7 +263,7 @@
     "pdf": {
         "generationListedWithParents": "Generación {generation} (incluida con los padres)",
         "listOfCharts": "Lista de cuadros",
-        "contents": "Contenido",
+        "contents": "Contenido"
     },
     "word": {
     }
