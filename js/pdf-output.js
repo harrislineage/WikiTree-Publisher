@@ -288,7 +288,7 @@
   }
 
   function pdfCover(book) {
-    const [m, t, s, d] = cover(book);
+    const [m, title, s, d] = cover(book);
     return [
       atCenter(pdfP(m), 108),
       {
@@ -300,9 +300,9 @@
           width: 504,
           stack: [
             ...(book.rootName ? [pdfP(para(t('common.genealogyOf', 'The Genealogy of'), 'coverPrefix'))] : []), {
-              ...pdfP(t),
+              ...pdfP(title),
               margin: [18, 0, 18, 20],
-              fontSize: coverSize(t.text)
+              fontSize: coverSize(title.text)
             },
             pdfP(s)
           ]
