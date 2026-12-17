@@ -9,6 +9,7 @@
   let defaultMessages = {};
   let activeMessages = {};
   let activeLocale = DEFAULT_LOCALE;
+  let languageMenuInitialized = false;
 
   function getValue(source, key) {
     if (!source || !key) {
@@ -122,6 +123,81 @@
     }
 
     return DEFAULT_LOCALE;
+  }
+
+  function closeLanguageMenu() {
+    if (typeof document === 'undefined') {
+      return;
+    }
+
+    const button = document.getElementById('publisher-language-button');
+    const menu = document.getElementById('publisher-language-menu');
+
+    if (!button || !menu) {
+      return;
+    }
+
+    menu.classList.remove('show');
+    button.classList.remove('show');
+    button.setAttribute('aria-expanded', 'false');
+  }
+
+  function toggleLanguageMenu() {
+    if (typeof document === 'undefined') {
+      return;
+    }
+
+    const button = document.getElementById('publisher-language-button');
+    const menu = document.getElementById('publisher-language-menu');
+
+    if (!button || !menu) {
+      return;
+    }
+
+    const open = !menu.classList.contains('show');
+
+    menu.classList.toggle('show', open);
+    button.classList.toggle('show', open);
+    button.setAttribute('aria-expanded', open ? 'true' : 'false');
+  }
+
+  function initializeLanguageMenu() {
+    if (
+      typeof document === 'undefined' ||
+      languageMenuInitialized
+    ) {
+      return;
+    }
+
+    const button = document.getElementById('publisher-language-button');
+    const menu = document.getElementById('publisher-language-menu');
+
+    if (!button || !menu) {
+      return;
+    }
+
+    button.addEventListener('click', event => {
+      event.preventDefault();
+      event.stopPropagation();
+      toggleLanguageMenu();
+    });
+
+    menu.addEventListener('click', event => {
+      event.stopPropagation();
+    });
+
+    document.addEventListener('click', () => {
+      closeLanguageMenu();
+    });
+
+    document.addEventListener('keydown', event => {
+      if (event.key === 'Escape') {
+        closeLanguageMenu();
+        button.focus();
+      }
+    });
+
+    languageMenuInitialized = true;
   }
 
   function applyDocument() {
@@ -253,6 +329,8 @@
       button.append(flag, name);
 
       button.addEventListener('click', () => {
+        closeLanguageMenu();
+
         setLocale(locale.code).catch(error => {
           console.error('Could not change Publisher locale.', error);
         });
@@ -262,6 +340,7 @@
       menu.append(item);
     }
 
+    initializeLanguageMenu();
     updateLanguageControl();
   }
 
