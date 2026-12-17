@@ -56,7 +56,7 @@
     coverSize
   } = window.PublisherLayout;
 
-  const t = (key, fallback, params = {}) => window.PublisherI18n?.t('word.' + key, params, fallback) ?? fallback.replace(/\{(\w+)\}/g, (match, name) => params[name] ?? match);
+  const t = (key, fallback, params = {}) => window.PublisherI18n?.t(key.includes('.') ? key : 'word.' + key, params, fallback) ?? fallback.replace(/\{(\w+)\}/g, (match, name) => params[name] ?? match);
 
   const wcolor = c => (c ?? '#151515').slice(1).toUpperCase();
   const wordBorder = () => ({
@@ -228,7 +228,7 @@
         },
         children: wordRuns(asRun(parts[0]), bookStyles.masthead)
       }),
-      ...(book.rootName ? [wp(para(t('genealogyOf', 'The Genealogy of'), 'coverPrefix'))] : []),
+      ...(book.rootName ? [wp(para(t('common.genealogyOf', 'The Genealogy of'), 'coverPrefix'))] : []),
       new Paragraph({
         alignment: AlignmentType.CENTER,
         spacing: {
@@ -449,10 +449,10 @@
 
     } else {
       const text = b.alt ?
-        t('imageUnavailableWithAlt', '[Image unavailable: {alt}]', {
+        t('common.imageUnavailableWithAlt', '[Image unavailable: {alt}]', {
           alt: b.alt
         }) :
-        t('imageUnavailable', '[Image unavailable]');
+        t('common.imageUnavailable', '[Image unavailable]');
 
       out.push(wp({
         type: 'p',
@@ -1048,7 +1048,7 @@
               page: pageOptions()
             },
             children: [
-              wp(para(t('indexOfPeople', 'Index of People'), 'navTitle'))
+              wp(para(t('common.indexOfPeople', 'Index of People'), 'navTitle'))
             ]
           },
           {

@@ -435,7 +435,7 @@ const api = (() => {
           onProgress(
             completed,
             keys.length,
-            t('api.biographyRateLimitWaiting', 'WikiTree asked Publisher to slow down. Waiting before resuming...')
+            t('api.rateLimitWaiting', 'WikiTree asked Publisher to slow down. Waiting before resuming...')
           );
 
           await pause(wait, signal);

@@ -3,6 +3,12 @@
         "name": "Español",
         "flag": "🇪🇸"
     },
+    "common": {
+        "genealogyOf": "La genealogía de",
+        "imageUnavailable": "[Imagen no disponible]",
+        "imageUnavailableWithAlt": "[Imagen no disponible: {alt}]",
+        "indexOfPeople": "Índice de personas"
+    },
     "ui": {
         "selectLanguage": "Seleccionar idioma",
         "viewVersionHistory": "Ver historial de versiones del Publicador",
@@ -70,7 +76,6 @@
         "sessionEndedFamily": "Tu sesión de WikiTree terminó mientras se cargaba la familia. No se generó ningún libro.",
         "sessionExpired": "Tu sesión de WikiTree ya no está activa.",
         "biographyRateLimited": "WikiTree ha limitado la tasa de recuperación de biografías. Por favor, inténtalo de nuevo más tarde.",
-        "biographyRateLimitWaiting": "WikiTree pidió al editor que disminuyera la velocidad. Esperando antes de reanudar…",
         "noBiographyData": "WikiTree no devolvió datos de biografía.",
         "retrievingBiographies": "Recuperando biografías de WikiTree ({completed} de {total} perfiles)…",
         "sessionEndedBiographies": "Tu sesión de WikiTree terminó mientras se recuperaban las biografías."
@@ -145,7 +150,6 @@
         "wasBorn": "nació {event}",
         "died": "falleció {event}",
         "joinedPeople": "{first} y {second}",
-        "factsAnd": "{first} y {second}",
         "factsSemicolon": "{first}; {second}",
         "childOf": "Hijo/a de {parents}.",
         "childrenOf": "Hijos de {parents}:",
@@ -186,7 +190,6 @@
         "descendantSubtitleSingle": "{count} generación de descendientes",
         "descendantSubtitlePlural": "{count} generaciones de descendientes",
         "publicationDate": "{day} de {month} de {year}",
-        "publicationMonth": "{month} de {year}"
     },
     "startup": {
         "signedInAs": "Sesión iniciada como {name}.",
@@ -236,10 +239,7 @@
         "stateCancelled": "cancelado",
         "statePending": "pendiente",
         "stepState": "{step}: {state}",
-        "generatingPublication": "Generando publicación",
-        "cancel": "Cancelar",
         "viewPublication": "Ver publicación",
-        "close": "Cerrar",
         "cancelling": "Cancelando…",
         "retrievingGeneration": "Recuperando la generación {generation} de WikiTree ({count} perfiles hasta ahora)…",
         "retrievingFamilyProfiles": "Recuperando perfiles familiares de WikiTree…",
@@ -262,16 +262,9 @@
     },
     "pdf": {
         "generationListedWithParents": "Generación {generation} (incluida con los padres)",
-        "imageUnavailable": "[Imagen no disponible]",
-        "imageUnavailableWithAlt": "[Imagen no disponible: {alt}]",
         "listOfCharts": "Lista de cuadros",
         "contents": "Contenido",
-        "indexOfPeople": "Índice de personas"
     },
     "word": {
-        "genealogyOf": "La genealogía de",
-        "imageUnavailable": "[Imagen no disponible]",
-        "imageUnavailableWithAlt": "[Imagen no disponible: {alt}]",
-        "indexOfPeople": "Índice de personas"
     }
 }

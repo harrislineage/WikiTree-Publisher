@@ -24,7 +24,7 @@ const main = (() => {
     pdfPreview
   } = preview;
 
-  const t = (key, fallback, params = {}) => window.PublisherI18n?.t('main.' + key, params, fallback) ?? fallback.replace(/\{(\w+)\}/g, (match, name) => params[name] ?? match);
+  const t = (key, fallback, params = {}) => window.PublisherI18n?.t(key.includes('.') ? key : 'main.' + key, params, fallback) ?? fallback.replace(/\{(\w+)\}/g, (match, name) => params[name] ?? match);
 
   function startPublisher(session, onSessionLost) {
     const $ = id => document.getElementById(id);
@@ -299,9 +299,9 @@ const main = (() => {
       }
 
       $('generation-title').textContent =
-        t('generatingPublication', 'Generating Publication');
+        t('ui.generatingPublication', 'Generating Publication');
 
-      action.textContent = t('cancel', 'Cancel');
+      action.textContent = t('ui.cancel', 'Cancel');
       action.className = 'btn btn-secondary';
       action.disabled = false;
 
@@ -325,7 +325,7 @@ const main = (() => {
 
       action.textContent = success ?
         t('viewPublication', 'View Publication') :
-        t('close', 'Close');
+        t('ui.close', 'Close');
 
       action.className = success ?
         'btn btn-primary' :

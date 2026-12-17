@@ -613,7 +613,7 @@ const book = (() => {
     if (facts.length < 2) return facts[0] || '';
 
     return facts.slice(1).reduce((first, second) => t(
-      short ? 'factsSemicolon' : 'factsAnd',
+      short ? 'factsSemicolon' : 'joinedPeople',
       short ? '{first}; {second}' : '{first} and {second}',
       { first, second }
     ), facts[0]);
@@ -1091,7 +1091,7 @@ const book = (() => {
         month: publicationMonth,
         year: publicationYear
       }),
-      month: t('publicationMonth', '{month} {year}', {
+      month: t('dateMonthYear', '{month} {year}', {
         month: publicationMonth,
         year: publicationYear
       })

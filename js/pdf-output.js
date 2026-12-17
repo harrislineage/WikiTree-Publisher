@@ -13,7 +13,7 @@
   'use strict';
   const pdfMake = window.pdfMake;
   const fonts = window.PublisherFonts;
-  const t = (key, fallback, params = {}) => window.PublisherI18n?.t('pdf.' + key, params, fallback) ?? fallback.replace(/\{(\w+)\}/g, (match, name) => params[name] ?? match);
+  const t = (key, fallback, params = {}) => window.PublisherI18n?.t(key.includes('.') ? key : 'pdf.' + key, params, fallback) ?? fallback.replace(/\{(\w+)\}/g, (match, name) => params[name] ?? match);
 
   const {
     PUBLISHER,
@@ -299,8 +299,7 @@
         columns: [{
           width: 504,
           stack: [
-            ...(book.rootName ? [pdfP(para('The Genealogy of', 'coverPrefix'))] : []),
-            {
+            ...(book.rootName ? [pdfP(para(t('common.genealogyOf', 'The Genealogy of'), 'coverPrefix'))] : []), {
               ...pdfP(t),
               margin: [18, 0, 18, 20],
               fontSize: coverSize(t.text)
@@ -514,10 +513,10 @@
     } else {
       stack.push({
         text: b.alt ?
-          t('imageUnavailableWithAlt', '[Image unavailable: {alt}]', {
+          t('common.imageUnavailableWithAlt', '[Image unavailable: {alt}]', {
             alt: b.alt
           }) :
-          t('imageUnavailable', '[Image unavailable]'),
+          t('common.imageUnavailable', '[Image unavailable]'),
         style: 'bioCaption',
         ...(url ? {
           link: url
@@ -1209,7 +1208,7 @@
     }
 
     const heading = await layouts(styleDoc(book, [
-      pdfP(para(t('indexOfPeople', 'Index of People'), 'navTitle'))
+      pdfP(para(t('common.indexOfPeople', 'Index of People'), 'navTitle'))
     ]));
 
     let headingBottom = PDF_MARGINS[1];
@@ -1301,7 +1300,7 @@
 
     return plan.indexColumns.flatMap((columns, page) => [
       ...(page === 0 ? [{
-        ...pdfP(para(t('indexOfPeople', 'Index of People'), 'navTitle', {
+        ...pdfP(para(t('common.indexOfPeople', 'Index of People'), 'navTitle', {
           pageBreak: true
         })),
         id: 'people_index'
