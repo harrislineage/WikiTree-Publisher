@@ -13,6 +13,7 @@
   'use strict';
   const pdfMake = window.pdfMake;
   const fonts = window.PublisherFonts;
+  const t = (key, fallback, params = {}) => window.PublisherI18n?.t('pdf.' + key, params, fallback) ?? fallback.replace(/\{(\w+)\}/g, (match, name) => params[name] ?? match);
 
   const {
     PUBLISHER,
@@ -448,7 +449,9 @@
         linkedChildren.add(g);
         nav.push({
           id: 'nav_' + i,
-          title: 'Generation ' + g + ' (listed with parents)',
+          title: t('generationListedWithParents', 'Generation {generation} (listed with parents)', {
+            generation: g
+          }),
           generation: g
         });
         return {
@@ -510,8 +513,11 @@
       });
     } else {
       stack.push({
-        text: '[Image unavailable' +
-          (b.alt ? ': ' + b.alt : '') + ']',
+        text: b.alt ?
+          t('imageUnavailableWithAlt', '[Image unavailable: {alt}]', {
+            alt: b.alt
+          }) :
+          t('imageUnavailable', '[Image unavailable]'),
         style: 'bioCaption',
         ...(url ? {
           link: url
@@ -973,7 +979,9 @@
       ...data,
       links,
       index,
-      tocTitle: chart ? 'List of Charts' : 'Contents',
+      tocTitle: chart ?
+        t('listOfCharts', 'List of Charts') :
+        t('contents', 'Contents'),
       bodyPages: pages.length,
       blockPages: headingPages,
       indexPages: new Map()
@@ -1201,7 +1209,7 @@
     }
 
     const heading = await layouts(styleDoc(book, [
-      pdfP(para('Index of People', 'navTitle'))
+      pdfP(para(t('indexOfPeople', 'Index of People'), 'navTitle'))
     ]));
 
     let headingBottom = PDF_MARGINS[1];
@@ -1293,7 +1301,7 @@
 
     return plan.indexColumns.flatMap((columns, page) => [
       ...(page === 0 ? [{
-        ...pdfP(para('Index of People', 'navTitle', {
+        ...pdfP(para(t('indexOfPeople', 'Index of People'), 'navTitle', {
           pageBreak: true
         })),
         id: 'people_index'

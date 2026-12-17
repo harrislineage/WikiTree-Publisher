@@ -24,6 +24,8 @@ const main = (() => {
     pdfPreview
   } = preview;
 
+  const t = (key, fallback, params = {}) => window.PublisherI18n?.t('main.' + key, params, fallback) ?? fallback.replace(/\{(\w+)\}/g, (match, name) => params[name] ?? match);
+
   function startPublisher(session, onSessionLost) {
     const $ = id => document.getElementById(id);
     const form = $('book-form'),
@@ -59,7 +61,10 @@ const main = (() => {
 
       if (!reset && choices.some(([id]) => id === previous)) format.value = previous;
 
-      $('generation-help').textContent = 'Leave blank for all available generations. The starting profile counts as generation 1.';
+      $('generation-help').textContent = t(
+        'generationHelp',
+        'Leave blank for all available generations. The starting profile counts as generation 1.'
+      );
     }
 
     function updateContentOptions() {
@@ -121,17 +126,29 @@ const main = (() => {
       const minutes = Math.floor(seconds / 60) % 60;
       const remaining = seconds % 60;
 
-      if (hours) return hours + 'h ' + minutes + 'm ' + remaining + 's';
-      if (minutes) return minutes + 'm ' + remaining + 's';
+      if (hours) return t('durationHours', '{hours}h {minutes}m {seconds}s', {
+        hours,
+        minutes,
+        seconds: remaining
+      });
 
-      return remaining + 's';
+      if (minutes) return t('durationMinutes', '{minutes}m {seconds}s', {
+        minutes,
+        seconds: remaining
+      });
+
+      return t('durationSeconds', '{seconds}s', {
+        seconds: remaining
+      });
     }
 
     function updateProgressTimers() {
       const now = performance.now();
 
       $('generation-elapsed').textContent =
-        'Elapsed: ' + formatDuration(now - progressStart);
+        t('elapsed', 'Elapsed: {duration}', {
+          duration: formatDuration(now - progressStart)
+        });
 
       if (!currentStep) return;
 
@@ -143,20 +160,29 @@ const main = (() => {
           formatDuration(now - timing.start);
       }
     }
+
     const labels = {
-      family_retrieval: 'Retrieving family profiles',
-      relationships: 'Retrieving marriage and spouse information',
-      book_creation: 'Compiling publication content',
-      biography_retrieval: 'Retrieving biographies and sources',
-      biography_processing: 'Preparing biography content',
-      image_processing: 'Processing biography images',
-      export: 'Preparing publication export',
-      fonts: 'Loading publication fonts',
-      layout: 'Calculating pagination',
-      index: 'Building table of contents and index',
-      pdf: 'Generating PDF document',
-      word: 'Generating Word document',
-      result_preparation: 'Preparing publication results'
+      family_retrieval: t('stepFamilyRetrieval', 'Retrieving family profiles'),
+      relationships: t('stepRelationships', 'Retrieving marriage and spouse information'),
+      book_creation: t('stepBookCreation', 'Compiling publication content'),
+      biography_retrieval: t('stepBiographyRetrieval', 'Retrieving biographies and sources'),
+      biography_processing: t('stepBiographyProcessing', 'Preparing biography content'),
+      image_processing: t('stepImageProcessing', 'Processing biography images'),
+      export: t('stepExport', 'Preparing publication export'),
+      fonts: t('stepFonts', 'Loading publication fonts'),
+      layout: t('stepLayout', 'Calculating pagination'),
+      index: t('stepIndex', 'Building table of contents and index'),
+      pdf: t('stepPDF', 'Generating PDF document'),
+      word: t('stepWord', 'Generating Word document'),
+      result_preparation: t('stepResultPreparation', 'Preparing publication results')
+    };
+
+    const states = {
+      active: t('stateActive', 'active'),
+      done: t('stateDone', 'done'),
+      failed: t('stateFailed', 'failed'),
+      cancelled: t('stateCancelled', 'cancelled'),
+      pending: t('statePending', 'pending')
     };
 
     function paintStep(id, state) {
@@ -213,7 +239,10 @@ const main = (() => {
         'flex-grow-1 text-secondary' :
         'flex-grow-1';
 
-      row.setAttribute('aria-label', labels[id] + ': ' + state);
+      row.setAttribute('aria-label', t('stepState', '{step}: {state}', {
+        step: labels[id],
+        state: states[state] || state
+      }));
     }
 
     function advance(id) {
@@ -269,9 +298,10 @@ const main = (() => {
         paintStep(id, 'pending');
       }
 
-      $('generation-title').textContent = 'Generating Publication';
+      $('generation-title').textContent =
+        t('generatingPublication', 'Generating Publication');
 
-      action.textContent = 'Cancel';
+      action.textContent = t('cancel', 'Cancel');
       action.className = 'btn btn-secondary';
       action.disabled = false;
 
@@ -294,8 +324,8 @@ const main = (() => {
       message.textContent = detail;
 
       action.textContent = success ?
-        'View Publication' :
-        'Close';
+        t('viewPublication', 'View Publication') :
+        t('close', 'Close');
 
       action.className = success ?
         'btn btn-primary' :
@@ -308,7 +338,7 @@ const main = (() => {
       if (!finished) {
         controller?.abort();
         action.disabled = true;
-        message.textContent = 'Cancelling…';
+        message.textContent = t('cancelling', 'Cancelling…');
       } else {
         dialog.close();
         if (!result.hidden) {
@@ -317,10 +347,12 @@ const main = (() => {
         }
       }
     });
+
     dialog.addEventListener('cancel', event => {
       event.preventDefault();
       if (finished) action.click();
     });
+
     const yieldUI = () => new Promise(resolve => setTimeout(resolve, 0));
 
     const statusObserver = new MutationObserver(() => {
@@ -411,7 +443,14 @@ const main = (() => {
         onProgress: (n, g, msg, step) => {
           if (step) advance(step);
           status.textContent = msg ||
-            ('Retrieving generation ' + g + ' from WikiTree (' + n + ' profiles so far)…');
+            t(
+              'retrievingGeneration',
+              'Retrieving generation {generation} from WikiTree ({count} profiles so far)…',
+              {
+                generation: g,
+                count: n
+              }
+            );
 
           message.textContent = status.textContent;
           if (diagnosticStage === 'family_retrieval') {
@@ -436,7 +475,8 @@ const main = (() => {
       $('controls').disabled = true;
       form.setAttribute('aria-busy', 'true');
 
-      status.textContent = 'Retrieving family profiles from WikiTree…';
+      status.textContent =
+        t('retrievingFamilyProfiles', 'Retrieving family profiles from WikiTree…');
 
       try {
         report('generation_started');
@@ -458,7 +498,8 @@ const main = (() => {
           completeStage();
           beginStage('biography_retrieval');
 
-          status.textContent = 'Retrieving biographies from WikiTree...';
+          status.textContent =
+            t('retrievingBiographies', 'Retrieving biographies from WikiTree...');
 
           const biographies = await loadBiographies({
             ids: book.biographyIds,
@@ -472,7 +513,8 @@ const main = (() => {
           completeStage();
           beginStage('biography_processing');
 
-          status.textContent = 'Preparing biography content...';
+          status.textContent =
+            t('preparingBiographyContent', 'Preparing biography content...');
 
           await yieldUI();
           signal.throwIfAborted();
@@ -488,7 +530,8 @@ const main = (() => {
           completeStage();
           beginStage('image_processing');
 
-          status.textContent = 'Preparing biography images...';
+          status.textContent =
+            t('preparingBiographyImages', 'Preparing biography images...');
 
           const unavailableImages =
             await window.PublisherBiography.prepareImages(book.blocks, {
@@ -498,7 +541,13 @@ const main = (() => {
 
           if (unavailableImages > 0) {
             book.warnings.push(
-              unavailableImages + ' biography image(s) could not be retrieved.'
+              t(
+                'biographyImagesUnavailable',
+                '{count} biography image(s) could not be retrieved.',
+                {
+                  count: unavailableImages
+                }
+              )
             );
 
             report('biography_images_unavailable', {
@@ -541,7 +590,8 @@ const main = (() => {
         book.compilerURL = 'https://www.wikitree.com/wiki/' +
           encodeURIComponent(compiler?.Name || session.name);
 
-        status.textContent = 'Preparing PDF and Word files…';
+        status.textContent =
+          t('preparingFiles', 'Preparing PDF and Word files…');
 
         const {
           exportBook
@@ -600,7 +650,10 @@ const main = (() => {
 
         if (outputs.every(out => out.status === 'rejected')) {
           throw new Error(
-            'The book could not be exported. Reload to retry, or try fewer generations.'
+            t(
+              'exportFailed',
+              'The book could not be exported. Reload to retry, or try fewer generations.'
+            )
           );
         }
 
@@ -635,15 +688,30 @@ const main = (() => {
 
         if (missing >= 0) {
           showError(
-            (missing === 0 ? 'PDF' : 'Word') +
-            ' export failed. The other file is available.'
+            t(
+              'singleExportFailed',
+              '{format} export failed. The other file is available.',
+              {
+                format: missing === 0 ? 'PDF' : 'Word'
+              }
+            )
           );
         }
 
         completeStage();
         paintStep('result_preparation', 'done');
-        finishProgress(missing >= 0 ? 'Publication Partially Complete' : 'Done!',
-          missing >= 0 ? 'One document could not be generated. The other is available.' : 'Your publication is ready.', true);
+        finishProgress(
+          missing >= 0 ?
+            t('partiallyComplete', 'Publication Partially Complete') :
+            t('done', 'Done!'),
+          missing >= 0 ?
+            t(
+              'oneDocumentFailed',
+              'One document could not be generated. The other is available.'
+            ) :
+            t('publicationReady', 'Your publication is ready.'),
+          true
+        );
 
         report(
           missing >= 0 ?
@@ -656,8 +724,12 @@ const main = (() => {
           report('generation_cancelled');
 
           paintStep(currentStep, 'cancelled');
-          finishProgress('Generation Cancelled', 'Publication generation was cancelled.', false);
-          showError('Generation cancelled.');
+          finishProgress(
+            t('generationCancelledTitle', 'Generation Cancelled'),
+            t('generationCancelledDetail', 'Publication generation was cancelled.'),
+            false
+          );
+          showError(t('generationCancelled', 'Generation cancelled.'));
           return;
         }
 
@@ -666,11 +738,15 @@ const main = (() => {
         });
 
         paintStep(currentStep, 'failed');
-        finishProgress('Generation Failed', err?.message || 'Unable to generate the book.', false);
+        finishProgress(
+          t('generationFailedTitle', 'Generation Failed'),
+          err?.message || t('unableToGenerate', 'Unable to generate the book.'),
+          false
+        );
         console.error('Publisher generation failed:', err);
 
         showError(
-          err?.message || 'Unable to generate the book.'
+          err?.message || t('unableToGenerate', 'Unable to generate the book.')
         );
 
         if (err?.message?.includes('session')) {

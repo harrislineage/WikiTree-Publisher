@@ -15,66 +15,167 @@ const book = (() => {
   const {
     parentId
   } = api;
+
+  const t = (key, fallback, params = {}) => window.PublisherI18n?.t('book.' + key, params, fallback) ?? fallback.replace(/\{(\w+)\}/g, (match, name) => params[name] ?? match);
+
   const formats = {
     ahnentafel: {
       direction: 'ancestors',
-      label: 'Ahnentafel'
+      get label() {
+        return t('formatAhnentafel', 'Ahnentafel');
+      }
     },
     pedigree: {
       direction: 'ancestors',
-      label: 'Pedigree / Lineage Chart'
+      get label() {
+        return t('formatPedigree', 'Pedigree / Lineage Chart');
+      }
     },
     register: {
       direction: 'descendants',
-      label: 'Register (NEHGS)'
+      get label() {
+        return t('formatRegister', 'Register (NEHGS)');
+      }
     },
     ngsq: {
       direction: 'descendants',
-      label: 'Modified Register (NGSQ)'
+      get label() {
+        return t('formatNGSQ', 'Modified Register (NGSQ)');
+      }
     },
     henry: {
       direction: 'descendants',
-      label: 'Henry'
+      get label() {
+        return t('formatHenry', 'Henry');
+      }
     },
     aboville: {
       direction: 'descendants',
-      label: 'd’Aboville'
+      get label() {
+        return t('formatAboville', 'd’Aboville');
+      }
     }
   };
+
   const months = 'January February March April May June July August September October November December'.split(' ');
+  const shortMonths = 'Jan. Feb. March April May June July Aug. Sept. Oct. Nov. Dec.'.split(' ');
   const val = x => typeof x === 'string' ? x.trim() : '';
   const join = (...a) => a.filter(Boolean).join(' ');
 
-  function date(raw, qual, decade) {
-    const m = /^(\d{4})(?:-(\d{2})(?:-(\d{2}))?)?$/.exec(val(raw));
-    if (!m || m[1] === '0000') return /^(\d{3}0)s$/.test(val(decade)) ? decade : '';
-    const month = months[Number(m[2]) - 1],
-      day = Number(m[3]);
-    const value = join(month && day >= 1 && day <= 31 ? day : '', month, m[1]);
-    return join(({
-      about: 'about',
-      before: 'before',
-      after: 'after',
-      guess: 'probably',
-      uncertain: 'possibly'
-    })[val(qual).toLowerCase()], value);
+  function monthName(number, short = false) {
+    const names = short ? shortMonths : months;
+    const name = names[number - 1];
+
+    return name ? t(
+      (short ? 'shortMonth' : 'month') + number,
+      name
+    ) : '';
   }
 
-  function life(p, kind) {
-    const d = date(p[kind + 'Date'], p.DataStatus?.[kind + 'Date'], p[kind + 'DateDecade']);
-    const place = val(p[kind + 'Location']);
-    return join(d, place ? 'in ' + place : '');
+  function dateInfo(raw, qual, decade, short = false) {
+    const m = /^(\d{4})(?:-(\d{2})(?:-(\d{2}))?)?$/.exec(val(raw));
+
+    if (!m || m[1] === '0000') {
+      const decadeMatch = /^(\d{3}0)s$/.exec(val(decade));
+
+      return {
+        value: decadeMatch ? t('dateDecade', '{year}s', {
+          year: decadeMatch[1]
+        }) : '',
+        day: false,
+        qualified: false
+      };
+    }
+
+    const month = monthName(Number(m[2]), short),
+      day = Number(m[3]),
+      year = m[1];
+
+    const hasDay = Boolean(month && day >= 1 && day <= 31);
+
+    let value = hasDay ?
+      t('dateFull', '{day} {month} {year}', { day, month, year }) :
+      month ?
+      t('dateMonthYear', '{month} {year}', { month, year }) :
+      year;
+
+    const qualifiers = {
+      about: ['dateAbout', 'about {date}'],
+      before: ['dateBefore', 'before {date}'],
+      after: ['dateAfter', 'after {date}'],
+      guess: ['dateProbably', 'probably {date}'],
+      uncertain: ['datePossibly', 'possibly {date}']
+    };
+
+    const qualifier = qualifiers[val(qual).toLowerCase()];
+
+    if (qualifier) {
+      value = t(qualifier[0], qualifier[1], {
+        date: value
+      });
+    }
+
+    return {
+      value,
+      day: hasDay,
+      qualified: Boolean(qualifier)
+    };
   }
+
+  function date(raw, qual, decade, short = false) {
+    return dateInfo(raw, qual, decade, short).value;
+  }
+
+  function dateAndPlace(d, place) {
+    if (d && place) {
+      return t('dateAndPlace', '{date} in {place}', {
+        date: d,
+        place
+      });
+    }
+
+    if (place) {
+      return t('placeOnly', 'in {place}', {
+        place
+      });
+    }
+
+    return d;
+  }
+
+  function life(p, kind, short = false) {
+    const d = date(
+      p[kind + 'Date'],
+      p.DataStatus?.[kind + 'Date'],
+      p[kind + 'DateDecade'],
+      short
+    );
+    const place = val(p[kind + 'Location']);
+    return dateAndPlace(d, place);
+  }
+
   const display = p => p ? join(p.FirstName || p.RealName, p.MiddleName, p.LastNameAtBirth || p.LastNameCurrent, p.Suffix) : '';
-  const name = p => display(p) || 'Details not available';
+  const name = p => display(p) || t('detailsNotAvailable', 'Details not available');
   const keyOf = (p) => val(p?.Name);
   const profileURL = p => keyOf(p) ? 'https://www.wikitree.com/wiki/' + encodeURIComponent(keyOf(p)) : '';
 
   function vitals(p) {
     const b = life(p, 'Birth'),
       d = life(p, 'Death');
-    return join(b && 'Born ' + b + '.', d && 'Died ' + d + '.');
+
+    const birth = b ? t('bornSentence', 'Born {event}.', {
+      event: b
+    }) : '';
+
+    const death = d ? t('diedSentence', 'Died {event}.', {
+      event: d
+    }) : '';
+
+    return birth && death ?
+      t('vitalsBoth', '{birth} {death}', { birth, death }) :
+      birth || death;
   }
+
   const hasDetails = p => Boolean(display(p));
   const values = p => p && typeof p === 'object' ? Object.entries(p) : [];
   const validId = id => Number.isSafeInteger(Number(id)) && Number(id) !== 0;
@@ -147,6 +248,7 @@ const book = (() => {
     }
     return list;
   }
+
   const yearOf = p => /^\d{4}/.exec(val(p.BirthDate))?.[0] || '0000';
   const orderKey = p => {
     const y = yearOf(p),
@@ -252,6 +354,7 @@ const book = (() => {
       overlaps
     };
   }
+
   const roman = n => {
     let out = '';
     for (const [v, k] of [
@@ -275,6 +378,7 @@ const book = (() => {
       }
     return out;
   };
+
   const henry = i => i < 10 ? String(i) : i === 10 ? 'X' : i <= 35 ? 'ABCDEFGHIJKLMNOPQRSTUVWYZ'[i - 11] : '(' + i + ')';
   const pathNumber = (row, format) => format === 'henry' ? '1' + row.path.map(henry).join('') : [1, ...row.path].join('.');
   const p = (text, style = 'body') => ({
@@ -285,6 +389,45 @@ const book = (() => {
   const plain = text => ({
     text
   });
+
+  function templateRuns(key, fallback, params = {}) {
+    const placeholders = Object.fromEntries(
+      Object.keys(params).map(name => [name, '{' + name + '}'])
+    );
+
+    const template = t(key, fallback, placeholders);
+    const runs = [];
+    const pattern = /\{(\w+)\}/g;
+
+    let offset = 0;
+
+    for (const match of template.matchAll(pattern)) {
+      if (match.index > offset) {
+        runs.push(plain(template.slice(offset, match.index)));
+      }
+
+      if (Object.prototype.hasOwnProperty.call(params, match[1])) {
+        const value = params[match[1]];
+
+        if (Array.isArray(value)) {
+          runs.push(...value);
+        } else if (value !== undefined && value !== null && value !== '') {
+          runs.push(plain(String(value)));
+        }
+      } else {
+        runs.push(plain(match[0]));
+      }
+
+      offset = match.index + match[0].length;
+    }
+
+    if (offset < template.length) {
+      runs.push(plain(template.slice(offset)));
+    }
+
+    return runs;
+  }
+
   const identity = x => ({
     id: String(x.Id),
     name: name(x),
@@ -294,7 +437,7 @@ const book = (() => {
     key: keyOf(x)
   });
   const personRun = (x, skip, styling = {}) => skip(x) ?
-    plain('Name not available') : {
+    plain(t('nameNotAvailable', 'Name not available')) : {
       text: name(x),
       url: profileURL(x) || undefined,
       person: identity(x),
@@ -305,9 +448,18 @@ const book = (() => {
     runs
   });
   const punctuate = (runs, tail) => [...runs, plain(tail)];
-  const joinedPeople = (people, skip) => people.flatMap((x, i) => [
-    ...(i ? [plain(' and ')] : []), personRun(x, skip)
-  ]);
+
+  const joinedPeople = (people, skip) => people.reduce((runs, x) => {
+    const person = [personRun(x, skip)];
+
+    return runs.length ?
+      templateRuns('joinedPeople', '{first} and {second}', {
+        first: runs,
+        second: person
+      }) :
+      person;
+  }, []);
+
   const titledEntry = (prefix, person, skip) => line([plain(prefix), personRun(person, skip)], 'subheading');
   const h = text => p(text, 'heading');
   const sub = text => p(text, 'subheading');
@@ -315,23 +467,30 @@ const book = (() => {
     const spouse = people.get(Number(relation?.Id ?? relation?.id ?? id));
     if (!spouse || skip(spouse)) return [];
 
-    const d = date(
+    const marriageDate = dateInfo(
       relation?.MarriageDate ?? relation?.marriage_date,
       relation?.DataStatus?.MarriageDate ?? relation?.data_status?.marriage_date
     );
 
+    const d = marriageDate.value;
+
     const where = val(
       relation?.MarriageLocation ?? relation?.marriage_location
-    ); const end = date(
+    ); const marriageEnd = dateInfo(
       relation?.MarriageEndDate ?? relation?.marriage_end_date,
       relation?.DataStatus?.MarriageEndDate ?? relation?.data_status?.marriage_end_date
     );
+
+    const end = marriageEnd.value;
+
     return [{
       spouse,
-      detail: join(d, where ? 'in ' + where : ''),
+      detail: dateAndPlace(d, where),
       d,
       where,
       end,
+      marriageDate,
+      marriageEnd,
       sortDate: val(relation?.MarriageDate ?? relation?.marriage_date)
         .replace(/^0000.*$/, '')
     }];
@@ -342,14 +501,24 @@ const book = (() => {
     return aDate.localeCompare(bDate);
   });
 
-  function marriageEndSentence(end) {
+  function marriageEndSentence(end, info) {
     if (!end) return '';
 
-    const prefix = /^(before|after|about|probably|possibly)\b/.test(end) ?
-      '' :
-      /^\d{1,2} /.test(end) ? 'on ' : 'in ';
+    if (info.qualified) {
+      return t('marriageEndedQualified', ' The marriage ended {date}.', {
+        date: end
+      });
+    }
 
-    return ' The marriage ended ' + prefix + end + '.';
+    if (info.day) {
+      return t('marriageEndedOn', ' The marriage ended on {date}.', {
+        date: end
+      });
+    }
+
+    return t('marriageEndedIn', ' The marriage ended in {date}.', {
+      date: end
+    });
   }
 
   function entry(who, people, skip, options = {}) {
@@ -359,25 +528,35 @@ const book = (() => {
     if (basics) out.push(p(basics));
     if (options.parents) {
       const parents = [people.get(+who.Father), people.get(+who.Mother)].filter(x => x && !skip(x));
-      if (parents.length) out.push(line([plain('Child of '), ...joinedPeople(parents, skip), plain('.')]));
+
+      if (parents.length) {
+        out.push(line(templateRuns('childOf', 'Child of {parents}.', {
+          parents: joinedPeople(parents, skip)
+        })));
+      }
     }
     for (const {
       spouse,
       detail,
-      end
+      end,
+      marriageEnd
     }
       of related(who, people, skip)) {
-      out.push(line([
-        plain('Married '),
-        personRun(spouse, skip),
-        plain((detail ? ' ' + detail : '') + '.' + marriageEndSentence(end))
-      ]));
+      out.push(line(templateRuns(
+        detail ? 'marriedWithDetail' : 'married',
+        detail ? 'Married {spouse} {detail}.{end}' : 'Married {spouse}.{end}',
+        {
+          spouse: [personRun(spouse, skip)],
+          detail,
+          end: marriageEndSentence(end, marriageEnd)
+        }
+      )));
 
       if (options.spouseVitals && vitals(spouse)) {
-        out.push(line([
-          personRun(spouse, skip),
-          plain(': ' + vitals(spouse))
-        ], 'spouse'));
+        out.push(line(templateRuns('spouseVitals', '{spouse}: {vitals}', {
+          spouse: [personRun(spouse, skip)],
+          vitals: vitals(spouse)
+        }), 'spouse'));
       }
     }
     return out;
@@ -388,7 +567,7 @@ const book = (() => {
     italics = false,
     short = false
   } = {}) {
-    if (skip(who)) return [plain('Name not available')];
+    if (skip(who)) return [plain(t('nameNotAvailable', 'Name not available'))];
     const ref = personRun(who, skip, {
       smallCaps,
       italics
@@ -409,16 +588,36 @@ const book = (() => {
       sup: true
     }];
   }
-  const compact = str => str.replace(/\b(?:January|February|August|September|October|November|December)\b/g, m => (m === 'September' ? 'Sept' : m.slice(0, 3)) + '.');
-  const event = (x, kind, short = false) => {
-    const value = life(x, kind);
-    return short ? compact(value) : value;
-  };
+
+  const event = (x, kind, short = false) => life(x, kind, short);
+
   const declaration = (x, short = false) => {
     const b = event(x, 'Birth', short),
       d = event(x, 'Death', short);
-    return [b && (short ? 'b. ' : 'was born ') + b, d && (short ? 'd. ' : 'died ') + d].filter(Boolean);
+
+    return [
+      b && t(
+        short ? 'birthAbbreviated' : 'wasBorn',
+        short ? 'b. {event}' : 'was born {event}',
+        { event: b }
+      ),
+      d && t(
+        short ? 'deathAbbreviated' : 'died',
+        short ? 'd. {event}' : 'died {event}',
+        { event: d }
+      )
+    ].filter(Boolean);
   };
+
+  function joinedFacts(facts, short = false) {
+    if (facts.length < 2) return facts[0] || '';
+
+    return facts.slice(1).reduce((first, second) => t(
+      short ? 'factsSemicolon' : 'factsAnd',
+      short ? '{first}; {second}' : '{first} and {second}',
+      { first, second }
+    ), facts[0]);
+  }
 
   function biographyContent(person, biographies, skip) {
     const html = !skip(person) && biographies?.get(person.Id);
@@ -428,7 +627,7 @@ const book = (() => {
       if (blocks.length) return blocks;
     }
 
-    return [p('Biography not available.')];
+    return [p(t('biographyNotAvailable', 'Biography not available.'))];
   }
 
   function registerSketch(row, num, people, skip, biographyMode = false) {
@@ -447,29 +646,80 @@ const book = (() => {
     if (biographyMode) return [line(runs, 'registerMain')];
 
     const facts = declaration(who);
-    if (facts.length) runs.push(plain(visible ? ' ' + facts.join(' and ') + '.' : '. ' + vitals(who)));
+    if (facts.length) {
+      runs.push(plain(visible ?
+        t('registerFacts', ' {facts}.', {
+          facts: joinedFacts(facts)
+        }) :
+        t('registerHiddenFacts', '. {vitals}', {
+          vitals: vitals(who)
+        })
+      ));
+    }
+
     const marriages = related(who, people, skip);
-    const given = visible ? (join(who.FirstName || who.RealName) || name(who)) : 'This person';
+    const given = visible ? (join(who.FirstName || who.RealName) || name(who)) : t('thisPerson', 'This person');
+
     const marriage = (relation, i, inFirst = false) => {
       const marriageDate = relation.d;
-      const day = /^\d{1,2} /.test(marriageDate || '');
-      const datePart = marriageDate ? (day ? 'on ' : 'in ') + marriageDate : '';
-      const place = relation.where ? 'in ' + relation.where : '';
-      const location = join(place, datePart);
-      const head = inFirst && !facts.length ? ' married ' : i ? ' also married ' : ' married ';
-      return [
-        ...(inFirst && !facts.length ? [] : [...(inFirst ? [plain(' ')] : []), {
+      const day = relation.marriageDate.day && !relation.marriageDate.qualified;
+
+      const datePart = marriageDate ? t(
+        day ? 'marriageDateOn' : 'marriageDateIn',
+        day ? 'on {date}' : 'in {date}',
+        { date: marriageDate }
+      ) : '';
+
+      const place = relation.where ? t('placeOnly', 'in {place}', {
+        place: relation.where
+      }) : '';
+
+      const location = place && datePart ?
+        t('marriagePlaceDate', '{place} {date}', {
+          place,
+          date: datePart
+        }) :
+        place || datePart;
+
+      const spouseFacts = declaration(relation.spouse);
+
+      const params = {
+        subject: [{
           ...personRun(who, skip),
           text: given
-        }]),
-        plain(head), personRun(relation.spouse, skip, {
+        }],
+        spouse: [personRun(relation.spouse, skip, {
           smallCaps: true
-        }),
-        ...(location ? [plain(' ' + location)] : []),
-        ...((facts) => facts.length ? [plain(', who ' + facts.join(' and '))] : [])(declaration(relation.spouse)),
-        plain('.' + marriageEndSentence(relation.end))
+        })],
+        location: location ? t('registerMarriageLocation', ' {location}', {
+          location
+        }) : '',
+        spouseFacts: spouseFacts.length ? t('registerSpouseFacts', ', who {facts}', {
+          facts: joinedFacts(spouseFacts)
+        }) : '',
+        end: marriageEndSentence(relation.end, relation.marriageEnd)
+      };
+
+      if (inFirst && !facts.length) {
+        return templateRuns(
+          'registerMarriageNoFacts',
+          ' married {spouse}{location}{spouseFacts}.{end}',
+          params
+        );
+      }
+
+      return [
+        ...(inFirst ? [plain(' ')] : []),
+        ...templateRuns(
+          i ? 'registerAlsoMarried' : 'registerMarried',
+          i ?
+            '{subject} also married {spouse}{location}{spouseFacts}.{end}' :
+            '{subject} married {spouse}{location}{spouseFacts}.{end}',
+          params
+        )
       ];
     };
+
     if (marriages.length) runs.push(...marriage(marriages[0], 0, true));
     return [line(runs, 'registerMain'), ...marriages.slice(1).map((x, i) => line(marriage(x, i + 1), 'registerMore'))];
   }
@@ -489,15 +739,17 @@ const book = (() => {
     const config = formats[format];
 
     const root = people.get(rootId);
-    if (!config || !root) throw new Error('Choose a book format and a starting profile available through the WikiTree API.');
+    if (!config || !root) throw new Error(t('invalidBookSelection', 'Choose a book format and a starting profile available through the WikiTree API.'));
     // Missing names are not a reason to suppress other fields the API returned.
     const skip = x => !hasDetails(x);
     const biographyMode = content === 'biographies' && format !== 'pedigree';
     const biographyIds = new Set();
-    const hideName = x => skip(x) ? 'Name not available' : name(x);
+    const hideName = x => skip(x) ? t('nameNotAvailable', 'Name not available') : name(x);
     const rootName = display(root);
-    const title = rootName ? 'The Genealogy of ' + rootName : 'Family Genealogy';
-    const direction = config.direction === 'ancestors' ? 'Ancestors' : 'Descendants';
+    const title = rootName ? t('genealogyOf', 'The Genealogy of {name}', {
+      name: rootName
+    }) : t('familyGenealogy', 'Family Genealogy');
+
     const maximum = generations ?? Infinity;
     let covered = 1;
     const blocks = [],
@@ -513,7 +765,7 @@ const book = (() => {
       covered = rows.at(-1)?.g ?? 1;
       if (rows.some(({
         p
-      }) => skip(p))) warnings.push('WikiTree did not return a name for some profiles.');
+      }) => skip(p))) warnings.push(t('missingProfileNames', 'WikiTree did not return a name for some profiles.'));
       if (format === 'pedigree') {
         const byNumber = new Map(rows.map(x => [x.n, x]));
 
@@ -572,6 +824,7 @@ const book = (() => {
 
           return marriageDate;
         };
+
         for (const {
           n,
           g,
@@ -591,15 +844,21 @@ const book = (() => {
                 who = row?.p;
               const b = who ? date(who.BirthDate, who.DataStatus?.BirthDate, who.BirthDateDecade) : '';
               const d = who ? date(who.DeathDate, who.DataStatus?.DeathDate, who.DeathDateDecade) : '';
+              const marriage = pedigreeMarriage(number);
+
               group.push({
                 n: safeNumber(number),
-                name: who ? hideName(who) : 'Not available',
+                name: who ? hideName(who) : t('notAvailable', 'Not available'),
                 dates: [
-                  b ? 'b. ' + b : '',
-                  pedigreeMarriage(number)
-                    ? 'm. ' + pedigreeMarriage(number)
-                    : '',
-                  d ? 'd. ' + d : ''
+                  b ? t('birthAbbreviated', 'b. {event}', {
+                    event: b
+                  }) : '',
+                  marriage ? t('marriageAbbreviated', 'm. {event}', {
+                    event: marriage
+                  }) : '',
+                  d ? t('deathAbbreviated', 'd. {event}', {
+                    event: d
+                  }) : ''
                 ].filter(Boolean).join('\n'),
                 url: who && !skip(who) ? profileURL(who) : '',
                 person: who && !skip(who) ? identity(who) : undefined
@@ -609,7 +868,11 @@ const book = (() => {
           }
           blocks.push({
             type: 'chart',
-            title: skip(person) ? 'Pedigree Chart' : 'Pedigree of ' + name(person),
+            title: skip(person) ?
+              t('pedigreeChart', 'Pedigree Chart') :
+              t('pedigreeOf', 'Pedigree of {name}', {
+                name: name(person)
+              }),
             chartNumber: safeNumber(n),
             cols
           });
@@ -619,7 +882,9 @@ const book = (() => {
         for (const row of rows) {
           if (g !== row.g) {
             blocks.push({
-              ...h('Generation ' + (g = row.g)),
+              ...h(t('generationHeading', 'Generation {number}', {
+                number: (g = row.g)
+              })),
               generation: g
             });
           }
@@ -629,7 +894,9 @@ const book = (() => {
               line([
                 plain(row.n + '. '),
                 personRun(row.p, skip),
-                plain('. See No. ' + row.reference + '.')
+                plain('. ' + t('seeNumber', 'See No. {number}.', {
+                  number: row.reference
+                }))
               ], 'subheading')
             );
 
@@ -659,9 +926,9 @@ const book = (() => {
       covered = list.at(-1)?.g ?? 1;
       if (list.some(({
         p
-      }) => skip(p))) warnings.push('WikiTree did not return a name for some profiles.');
-      if (orderUncertain) warnings.push('Some sibling birth order could not be verified. Numbering follows the displayed order for those families.');
-      if (overlaps) warnings.push('A descendant appears in more than one branch; the book cross-references their first entry rather than repeating it.');
+      }) => skip(p))) warnings.push(t('missingProfileNames', 'WikiTree did not return a name for some profiles.'));
+      if (orderUncertain) warnings.push(t('siblingOrderUncertain', 'Some sibling birth order could not be verified. Numbering follows the displayed order for those families.'));
+      if (overlaps) warnings.push(t('descendantOverlaps', 'A descendant appears in more than one branch; the book cross-references their first entry rather than repeating it.'));
       const formal = format === 'register' || format === 'ngsq';
       const numbers = new Map();
       if (formal) {
@@ -674,7 +941,9 @@ const book = (() => {
       for (const row of list) {
         if (formal && !row.kids.length && row.previous) continue;
         if (g !== row.g) blocks.push({
-          ...h('Generation ' + (g = row.g)),
+          ...h(t('generationHeading', 'Generation {number}', {
+            number: (g = row.g)
+          })),
           generation: g
         });
         const n = numbers.get(row.p.Id);
@@ -712,7 +981,13 @@ const book = (() => {
               path: [...row.path, seq]
             }, format);
             const destination = numbers.get(kid);
-            if (destination) blocks.push(line([plain(alias + '. '), personRun(people.get(kid), skip), plain('. See entry ' + destination + '.')], 'child'));
+            if (destination) blocks.push(line([
+              plain(alias + '. '),
+              personRun(people.get(kid), skip),
+              plain('. ' + t('seeEntry', 'See entry {number}.', {
+                number: destination
+              }))
+            ], 'child'));
           }
           continue;
         }
@@ -733,8 +1008,10 @@ const book = (() => {
         for (const [id, kids] of grouped) {
           const style = format === 'register' ? 'registerKidsIntro' : 'label';
           blocks.push(id ?
-            line([plain('Children of '), ...joinedPeople([row.p, matches.get(id)], skip), plain(':')], style) :
-            p('Children:', style));
+            line(templateRuns('childrenOf', 'Children of {parents}:', {
+              parents: joinedPeople([row.p, matches.get(id)], skip)
+            }), style) :
+            p(t('children', 'Children:'), style));
           for (const {
             kid,
             seq
@@ -746,13 +1023,21 @@ const book = (() => {
             const forward = Boolean(match?.kids.length),
               cross = match?.previous !== row;
             const marker = (format === 'ngsq' && forward ? '+' : '') + (num || '');
-            const tail = join(vitals(child), cross && num ? 'See entry ' + num + '.' : '');
+            const tail = join(vitals(child), cross && num ? t('seeEntry', 'See entry {number}.', {
+              number: num
+            }) : '');
             if (format === 'register') {
               const childFacts = declaration(child, true);
-              const crossRef = cross && num ? ' See entry ' + num + '.' : '';
+              const crossRef = cross && num ? ' ' + t('seeEntry', 'See entry {number}.', {
+                number: num
+              }) : '';
               const runs = [personRun(child, skip, {
                 smallCaps: true
-              }), plain((childFacts.length ? ', ' + childFacts.join('; ') + '.' : skip(child) ? '' : '.') + crossRef)];
+              }), plain((childFacts.length ?
+                t('registerChildFacts', ', {facts}.', {
+                  facts: joinedFacts(childFacts, true)
+                }) :
+                skip(child) ? '' : '.') + crossRef)];
               blocks.push({
                 ...line(runs, 'registerChild'),
                 carry: marker,
@@ -769,9 +1054,26 @@ const book = (() => {
         }
       }
     }
-    if (!blocks.length) throw new Error('No book entries were available for that starting profile.');
-    const now = new Date(),
-      subtitle = covered + ' Generation' + (covered === 1 ? '' : 's') + ' of ' + direction;
+    if (!blocks.length) throw new Error(t('noBookEntries', 'No book entries were available for that starting profile.'));
+
+    const now = new Date();
+
+    const subtitle = config.direction === 'ancestors' ?
+      t(
+        covered === 1 ? 'ancestorSubtitleSingle' : 'ancestorSubtitlePlural',
+        covered === 1 ? '{count} Generation of Ancestors' : '{count} Generations of Ancestors',
+        { count: covered }
+      ) :
+      t(
+        covered === 1 ? 'descendantSubtitleSingle' : 'descendantSubtitlePlural',
+        covered === 1 ? '{count} Generation of Descendants' : '{count} Generations of Descendants',
+        { count: covered }
+      );
+
+    const publicationDay = now.getUTCDate();
+    const publicationMonth = monthName(now.getUTCMonth() + 1);
+    const publicationYear = now.getUTCFullYear();
+
     return {
       biographyIds,
       content,
@@ -784,15 +1086,15 @@ const book = (() => {
       generations: covered,
       blocks,
       warnings,
-      date: new Intl.DateTimeFormat('en-US', {
-        dateStyle: 'long',
-        timeZone: 'UTC'
-      }).format(now),
-      month: new Intl.DateTimeFormat('en-US', {
-        month: 'long',
-        year: 'numeric',
-        timeZone: 'UTC'
-      }).format(now)
+      date: t('publicationDate', '{month} {day}, {year}', {
+        day: publicationDay,
+        month: publicationMonth,
+        year: publicationYear
+      }),
+      month: t('publicationMonth', '{month} {year}', {
+        month: publicationMonth,
+        year: publicationYear
+      })
     };
   }
 

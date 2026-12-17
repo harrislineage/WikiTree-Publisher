@@ -43,18 +43,59 @@
   }
 
   function workerMain() {
-    self.onmessage = async ({data}) => {
-      const {book, base, scripts} = data;
-      const send = (type, details = {}) => self.postMessage({type, ...details});
-      const progress = stage => send('progress', {stage, state: 'active'});
-      const fail = error => ({name: error?.name || 'Error', message: String(error?.message || error)});
+    self.onmessage = async ({ data }) => {
+      const { book, base, scripts, i18n } = data;
+      const send = (type, details = {}) => self.postMessage({ type, ...details });
+      const progress = stage => send('progress', { stage, state: 'active' });
+      const fail = error => ({ name: error?.name || 'Error', message: String(error?.message || error) });
       self.window = self;
-      self.PublisherAssets = {url: path => base + '/' + path};
-      self.PublisherDiagnostics = {log: (event, details) => send('diagnostic', {event, details})};
+      self.PublisherAssets = { url: path => base + '/' + path };
+      self.PublisherDiagnostics = { log: (event, details) => send('diagnostic', { event, details }) };
       self.PublisherWorkerProgress = progress;
+
+      self.PublisherI18n = {
+        t(key, params = {}, fallback = '') {
+          const getValue = (source, path) => {
+            if (!source || !path) return undefined;
+
+            return path.split('.').reduce((value, part) => {
+              if (
+                value === null ||
+                value === undefined ||
+                typeof value !== 'object'
+              ) {
+                return undefined;
+              }
+
+              return value[part];
+            }, source);
+          };
+
+          let value = getValue(i18n?.activeMessages, key);
+
+          if (typeof value !== 'string') {
+            value = getValue(i18n?.defaultMessages, key);
+          }
+
+          if (typeof value !== 'string') {
+            value = fallback || key;
+          }
+
+          return value.replace(/\{(\w+)\}/g, (match, name) =>
+            Object.prototype.hasOwnProperty.call(params, name)
+              ? String(params[name])
+              : match
+          );
+        },
+
+        getLocale() {
+          return i18n?.locale || 'en';
+        }
+      };
+
       try {
         for (const entry of scripts) {
-          const response = await fetch(base + '/' + entry.path, {integrity: entry.integrity});
+          const response = await fetch(base + '/' + entry.path, { integrity: entry.integrity });
           if (!response.ok) throw new Error('Unable to load ' + entry.path);
           const url = URL.createObjectURL(await response.blob());
           try { importScripts(url); } finally { URL.revokeObjectURL(url); }
@@ -71,36 +112,36 @@
             self.fonts.add(await face.load());
           }
         }
-        send('diagnostic', {event: 'stage_started', details: {stage: 'layout'}});
+        send('diagnostic', { event: 'stage_started', details: { stage: 'layout' } });
         const plan = await self.PublisherPDF.makePlan(book);
-        send('diagnostic', {event: 'stage_completed', details: {stage: 'layout'}});
+        send('diagnostic', { event: 'stage_completed', details: { stage: 'layout' } });
         for (const stage of ['pdf', 'word']) {
           progress(stage);
-          send('diagnostic', {event: 'stage_started', details: {stage}});
+          send('diagnostic', { event: 'stage_started', details: { stage } });
           try {
             const blob = await (stage === 'pdf' ? self.PublisherPDF.asPDF(book, plan) : self.PublisherWord.asWord(book, plan));
-            send('progress', {stage, state: 'done'});
-            send('diagnostic', {event: 'stage_completed', details: {stage}});
-            send('result', {stage, blob});
+            send('progress', { stage, state: 'done' });
+            send('diagnostic', { event: 'stage_completed', details: { stage } });
+            send('result', { stage, blob });
           } catch (error) {
-            send('progress', {stage, state: 'failed'});
+            send('progress', { stage, state: 'failed' });
             send('diagnostic', {
               event: 'stage_failed',
-              details: {stage, error: fail(error)}
+              details: { stage, error: fail(error) }
             });
-            send('result', {stage, error: fail(error)});
+            send('result', { stage, error: fail(error) });
           }
         }
       } catch (error) {
-        send('fatal', {error: fail(error)});
+        send('fatal', { error: fail(error) });
       }
     };
   }
 
-  function exportBook(book, {signal, onProgress = () => {}} = {}) {
+  function exportBook(book, { signal, onProgress = () => { } } = {}) {
     const paths = ['vendor/pdfmake.js', 'vendor/docx.js', 'js/fonts.js', 'js/book-layout.js', 'js/pdf-output.js', 'js/word-output.js'];
     const slots = [];
-    const promises = paths.slice(0, 2).map(() => new Promise((resolve, reject) => slots.push({resolve, reject, settled: false})));
+    const promises = paths.slice(0, 2).map(() => new Promise((resolve, reject) => slots.push({ resolve, reject, settled: false })));
     let worker, url;
     const cleanup = () => {
       worker?.terminate();
@@ -119,12 +160,12 @@
         if (!entry?.integrity) throw new Error('Missing integrity for ' + path);
         return entry;
       });
-      url = URL.createObjectURL(new Blob(['(' + workerMain.toString() + ')();'], {type: 'text/javascript'}));
+      url = URL.createObjectURL(new Blob(['(' + workerMain.toString() + ')();'], { type: 'text/javascript' }));
       worker = new Worker(url);
-      signal?.addEventListener('abort', abort, {once: true});
+      signal?.addEventListener('abort', abort, { once: true });
       worker.onerror = event => rejectAll(new Error(event.message || 'Publication worker failed.'));
       worker.onmessageerror = () => rejectAll(new Error('Unable to read publication worker result.'));
-      worker.onmessage = ({data}) => {
+      worker.onmessage = ({ data }) => {
         if (data.type === 'progress') onProgress(data.stage, data.state);
         else if (data.type === 'diagnostic') {
           if (data.event === 'stage_failed') {
@@ -144,7 +185,12 @@
           if (slots.every(slot => slot.settled)) cleanup();
         }
       };
-      worker.postMessage({book, base: window.PublisherAssets.base, scripts});
+      worker.postMessage({
+        book,
+        base: window.PublisherAssets.base,
+        scripts,
+        i18n: window.PublisherI18n?.exportState?.()
+      });
     } catch (error) { rejectAll(error); }
     return promises;
   }

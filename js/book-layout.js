@@ -24,42 +24,49 @@
     style,
     ...extra
   });
-  const metadata = b => b.date + ' · ' + b.format + ' · ' + b.generations + ' generation' + (b.generations === 1 ? '' : 's');
+  const t = (key, fallback, params = {}) => window.PublisherI18n?.t(key, params, fallback) ?? fallback.replace(/\{(\w+)\}/g, (match, name) => params[name] ?? match);
+  const metadata = b => t('layout.metadata', '{date} · {format} · {generations}', {
+    date: b.date,
+    format: b.format,
+    generations: b.generations === 1
+      ? t('layout.generation', '{count} generation', { count: b.generations })
+      : t('layout.generations', '{count} generations', { count: b.generations })
+  });
   const officialTitle = b => b.title;
   const cover = b => [
-    para('WIKITREE FAMILY HISTORIES', 'masthead'), para(b.rootName || b.title, 'coverTitle'), para(b.subtitle, 'coverSubtitle'),
+    para(t('layout.masthead', 'WIKITREE FAMILY HISTORIES'), 'masthead'), para(b.rootName || b.title, 'coverTitle'), para(b.subtitle, 'coverSubtitle'),
     para(b.month, 'coverDate')
   ];
   const about = b => [
-    para('About This Publication', 'noticeTitle'),
+    para(t('layout.aboutTitle', 'About This Publication'), 'noticeTitle'),
 
     para('', 'noticeText', {
       runs: [{
-        text: 'The genealogical information presented in this publication comes from '
+        text: t('layout.aboutIntro', 'The genealogical information presented in this publication comes from ')
       },
       {
         text: 'WikiTree',
         url: SITE
       },
       {
-        text: ', a collaborative family tree with a mission to grow an accurate, single family tree for the world to enjoy for free, forever.'
+        text: t('layout.aboutMission', ', a collaborative family tree with a mission to grow an accurate, single family tree for the world to enjoy for free, forever.')
       }
       ]
     }),
 
     para(
-      'Genealogists and family historians from around the world work together on WikiTree to document our ancestors, preserve our shared history, and connect the human family across generations.',
+      t('layout.aboutCollaboration', 'Genealogists and family historians from around the world work together on WikiTree to document our ancestors, preserve our shared history, and connect the human family across generations.'),
       'noticeText'
     ),
 
     para(
-      'This publication reflects the information available on WikiTree at the time of its creation. As new historical records are discovered and additional research is conducted, that information may change. Readers are encouraged to consult the individual WikiTree profiles for supporting sources, citations, and research notes.',
+      t('layout.aboutResearch', 'This publication reflects the information available on WikiTree at the time of its creation. As new historical records are discovered and additional research is conducted, that information may change. Readers are encouraged to consult the individual WikiTree profiles for supporting sources, citations, and research notes.'),
       'noticeText'
     ),
 
     para('', 'noticeText', {
       runs: [{
-        text: 'To explore our shared family tree or contribute to its continued growth, visit '
+        text: t('layout.aboutVisit', 'To explore our shared family tree or contribute to its continued growth, visit ')
       },
       {
         text: 'www.WikiTree.com',
@@ -74,7 +81,7 @@
     ...(b.rootURL ? [
       para('', 'noticeText', {
         runs: [{
-          text: 'Starting Profile: ',
+          text: t('ui.startingProfile', 'Starting Profile') + ': ',
           bold: true
         },
         {
@@ -91,7 +98,7 @@
     ...(b.compilerName ? [
       para('', 'noticeText', {
         runs: [{
-          text: 'Compiled by: ',
+          text: t('layout.compiledBy', 'Compiled by: '),
           bold: true
         },
         {
@@ -107,7 +114,7 @@
 
     para('', 'noticeBrand', {
       runs: [{
-        text: 'Generated using '
+        text: t('layout.generatedUsing', 'Generated using ')
       },
       {
         text: PUBLISHER,

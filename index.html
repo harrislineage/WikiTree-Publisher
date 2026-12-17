@@ -9,7 +9,6 @@
     gtag('js', new Date());
   </script>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="referrer" content="no-referrer">
   <title>WikiTree Publisher</title>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
@@ -40,99 +39,126 @@
 <body>
   <main class="container py-4 py-lg-5" id="main">
     <header class="mb-4 border-bottom rounded p-3 p-md-4">
-      <div class="d-flex align-items-start gap-3">
-        <img src="https://www.wikitree.com/images/icons/icon-pedigree.svg" alt="" class="mt-2" width="32" height="32">
-        <div>
-          <div class="d-flex align-items-baseline flex-wrap gap-2 mb-2">
-            <h1 class="mb-0">WikiTree Publisher</h1>
-            <button type="button" class="btn btn-link btn-sm p-0 text-secondary"
-              onclick="document.getElementById('version-history').showModal()"
-              aria-label="View Publisher version history">
-              <!-- VERSION-NUMBER-START -->v2.2.1 (STAGING)<!-- VERSION-NUMBER-END -->
-            </button>
+      <div class="d-flex align-items-start justify-content-between gap-3">
+        <div class="d-flex align-items-start gap-3">
+          <img src="https://www.wikitree.com/images/icons/icon-pedigree.svg" alt="" class="mt-2" width="32" height="32">
+          <div>
+            <div class="d-flex align-items-baseline flex-wrap gap-2 mb-2">
+              <h1 class="mb-0">WikiTree Publisher</h1>
+              <button type="button" class="btn btn-link btn-sm p-0 text-secondary"
+                onclick="document.getElementById('version-history').showModal()"
+                aria-label="View Publisher version history" data-i18n-aria-label="ui.viewVersionHistory">
+                <!-- VERSION-NUMBER-START -->v2.2.1<!-- VERSION-NUMBER-END -->
+              </button>
+            </div>
+            <p class="mb-0" data-i18n="ui.appDescription">Turn a branch of the shared tree into a family book you can
+              print, share, or edit.</p>
           </div>
-          <p class="mb-0">Turn a branch of the shared tree into a family book you can print, share, or edit.</p>
+        </div>
+
+        <div class="dropdown flex-shrink-0">
+          <button class="btn btn-sm btn-outline-secondary dropdown-toggle d-flex align-items-center gap-2" type="button"
+            id="publisher-language-button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Select language" data-i18n-aria-label="ui.selectLanguage">
+            <span id="publisher-language-flag" aria-hidden="true">🇺🇸</span>
+            <span id="publisher-language-name">English</span>
+          </button>
+          <ul class="dropdown-menu dropdown-menu-end" id="publisher-language-menu"
+            aria-labelledby="publisher-language-button">
+          </ul>
         </div>
       </div>
     </header>
     <div class="row g-4">
-      <section class="col-12 col-lg-8" aria-label="Build your book">
+      <section class="col-12 col-lg-8" aria-label="Build your book" data-i18n-aria-label="ui.buildYourBook">
         <div class="p-3 p-md-4 border rounded">
-          <section aria-label="WikiTree sign-in" class="mb-4">
-            <p id="account" class="mb-2">Log in to use the profiles your WikiTree account can access.</p>
-            <a id="sign-in" class="btn btn-primary"
+          <section aria-label="WikiTree sign-in" class="mb-4" data-i18n-aria-label="ui.wikiTreeSignIn">
+            <p id="account" class="mb-2" data-i18n="ui.signInPrompt">Log in to use the profiles your WikiTree account
+              can access.</p>
+            <a id="sign-in" class="btn btn-primary" data-i18n="ui.signIn"
               href="https://api.wikitree.com/api.php?action=clientLogin&amp;appId=WikiTreePublisher&amp;returnURL=https%3A%2F%2Fapps.wikitree.com%2Fapps%2Fharris5439%2FPublisher%2F">Log
               In to WikiTree</a>
-            <a id="sign-out" class="small" hidden>Log out of the WikiTree API</a>
+            <a id="sign-out" class="small" data-i18n="ui.signOut" hidden>Log out of the WikiTree API</a>
           </section>
           <div id="startup-error" role="alert" class="alert alert-danger mb-3" hidden></div>
           <form id="book-form" hidden>
             <fieldset id="controls">
-              <legend>Book Settings</legend>
+              <legend data-i18n="ui.bookSettings">Book Settings</legend>
               <div class="row align-items-center mb-3">
-                <label for="profile-key" class="col-12 col-md-4 col-form-label">Starting Profile</label>
+                <label for="profile-key" class="col-12 col-md-4 col-form-label" data-i18n="ui.startingProfile">Starting
+                  Profile</label>
                 <div class="col-12 col-md-8">
                   <input id="profile-key" name="profile" class="form-control" type="text" required maxlength="250"
                     autocapitalize="off" spellcheck="false" placeholder="WikiTree ID or profile link"
-                    aria-label="Starting profile: WikiTree ID or profile link">
+                    data-i18n-placeholder="ui.profilePlaceholder"
+                    aria-label="Starting profile: WikiTree ID or profile link"
+                    data-i18n-aria-label="ui.profileAriaLabel">
                 </div>
               </div>
 
               <div class="row g-3 mb-3">
                 <div class="col-12 col-md-4">
-                  <label for="direction" class="form-label">Direction</label>
+                  <label for="direction" class="form-label" data-i18n="ui.direction">Direction</label>
                   <select id="direction" name="direction" class="form-select">
-                    <option value="ancestors">Ancestors</option>
-                    <option value="descendants">Descendants</option>
+                    <option value="ancestors" data-i18n="ui.ancestors">Ancestors</option>
+                    <option value="descendants" data-i18n="ui.descendants">Descendants</option>
                   </select>
                 </div>
                 <div class="col-12 col-md-5">
-                  <label for="format" class="form-label">Book format</label>
+                  <label for="format" class="form-label" data-i18n="ui.bookFormat">Book format</label>
                   <select id="format" name="format" class="form-select" required></select>
                 </div>
                 <div class="col-12 col-md-3">
-                  <label for="generations" class="form-label">Generations</label>
+                  <label for="generations" class="form-label" data-i18n="ui.generations">Generations</label>
                   <input id="generations" name="generations" class="form-control" type="number" min="1" step="1"
-                    value="4" placeholder="All available" aria-describedby="generation-help">
+                    value="4" placeholder="All available" data-i18n-placeholder="ui.allAvailable"
+                    aria-describedby="generation-help">
                 </div>
                 <div class="form-text col-12 mt-2" id="generation-help"></div>
               </div>
 
               <div id="parent-relationships" class="row align-items-center mb-3">
-                <label for="parent-mode" class="col-12 col-md-4 col-form-label">Parent Relationships</label>
+                <label for="parent-mode" class="col-12 col-md-4 col-form-label"
+                  data-i18n="ui.parentRelationships">Parent Relationships</label>
                 <div class="col-12 col-md-8">
                   <select id="parent-mode" name="parent-mode" class="form-select">
-                    <option value="biological" selected>Biological Parents</option>
-                    <option value="primary">Primary Parents (as displayed on WikiTree)</option>
+                    <option value="biological" selected data-i18n="ui.biologicalParents">Biological Parents</option>
+                    <option value="primary" data-i18n="ui.primaryParents">Primary Parents (as displayed on WikiTree)
+                    </option>
                   </select>
                 </div>
               </div>
 
               <div id="publication-content-options" class="row align-items-center mb-3">
-                <label for="publication-content" class="col-12 col-md-4 col-form-label">Publication Content</label>
+                <label for="publication-content" class="col-12 col-md-4 col-form-label"
+                  data-i18n="ui.publicationContent">Publication Content</label>
                 <div class="col-12 col-md-8">
                   <select id="publication-content" name="publication-content" class="form-select">
-                    <option value="summaries" selected>Generated Summaries</option>
-                    <option value="biographies">WikiTree Biographies &amp; Sources</option>
+                    <option value="summaries" selected data-i18n="ui.generatedSummaries">Generated Summaries</option>
+                    <option value="biographies" data-i18n="ui.wikiTreeBiographiesAndSources">WikiTree Biographies &amp;
+                      Sources</option>
                   </select>
                 </div>
               </div>
 
               <div class="row align-items-center mb-3">
-                <label for="publication-font" class="col-12 col-md-4 col-form-label">Publication Font</label>
+                <label for="publication-font" class="col-12 col-md-4 col-form-label"
+                  data-i18n="ui.publicationFont">Publication Font</label>
                 <div class="col-12 col-md-8">
                   <select id="publication-font" name="publication-font" class="form-select">
-                    <option value="serif">Serif (Traditional)</option>
-                    <option value="sans">Sans-serif (Modern)</option>
+                    <option value="serif" data-i18n="ui.serifTraditional">Serif (Traditional)</option>
+                    <option value="sans" data-i18n="ui.sansSerifModern">Sans-serif (Modern)</option>
                   </select>
                 </div>
               </div>
 
-              <p id="sharing-notice" class="small mb-3">This publication may contain private information accessible to
+              <p id="sharing-notice" class="small mb-3" data-i18n="ui.sharingNotice">This publication may contain
+                private information accessible to
                 you as a WikiTree member. Please review its contents before sharing or distributing it.</p>
-              <button class="btn btn-primary" type="submit" aria-describedby="sharing-notice">Generate Book</button>
+              <button class="btn btn-primary" type="submit" aria-describedby="sharing-notice"
+                data-i18n="ui.generateBook">Generate Book</button>
             </fieldset>
-            <button class="btn btn-secondary mt-3" id="cancel-book" type="button" hidden>Cancel</button>
+            <button class="btn btn-secondary mt-3" id="cancel-book" type="button" hidden
+              data-i18n="ui.cancel">Cancel</button>
           </form>
           <div id="status" role="status" class="mt-2"></div>
           <div id="error" role="alert" class="alert alert-danger mt-3 mb-0" hidden></div>
@@ -140,12 +166,14 @@
       </section>
       <aside class="col-12 col-lg-4">
         <div class="p-3 p-md-4 bg-light border rounded h-100">
-          <h2 class="h4">Publication Types</h2>
+          <h2 class="h4" data-i18n="ui.publicationTypes">Publication Types</h2>
           <dl class="mb-0">
-            <dt>Ancestors</dt>
-            <dd>Document a person's ancestry through successive generations of parents and grandparents.</dd>
-            <dt>Descendants</dt>
-            <dd>Document a person's descendants through successive generations of children and grandchildren.</dd>
+            <dt data-i18n="ui.ancestors">Ancestors</dt>
+            <dd data-i18n="ui.ancestorsDescription">Document a person's ancestry through successive generations of
+              parents and grandparents.</dd>
+            <dt data-i18n="ui.descendants">Descendants</dt>
+            <dd data-i18n="ui.descendantsDescription">Document a person's descendants through successive generations of
+              children and grandchildren.</dd>
           </dl>
         </div>
       </aside>
@@ -156,21 +184,24 @@
           <h2 id="result-title" tabindex="-1"></h2>
         </div>
         <div class="d-flex align-items-start flex-wrap gap-2">
-          <a id="pdf-download" class="btn btn-primary">Download PDF</a>
-          <a id="word-download" class="btn btn-secondary">Download Word</a>
+          <a id="pdf-download" class="btn btn-primary" data-i18n="ui.downloadPDF">Download PDF</a>
+          <a id="word-download" class="btn btn-secondary" data-i18n="ui.downloadWord">Download Word</a>
         </div>
       </header>
       <ul id="notices" hidden></ul>
-      <section id="pdf-preview" aria-label="PDF preview" hidden>
+      <section id="pdf-preview" aria-label="PDF preview" data-i18n-aria-label="ui.pdfPreview" hidden>
         <div class="d-flex flex-wrap align-items-center justify-content-center gap-3 p-2 border rounded-top">
-          <button id="preview-prev" class="btn btn-secondary" type="button" disabled>Previous Page</button>
+          <button id="preview-prev" class="btn btn-secondary" type="button" disabled
+            data-i18n="ui.previousPage">Previous Page</button>
           <span id="preview-status" class="small" aria-live="polite"></span>
-          <button id="preview-next" class="btn btn-secondary" type="button" disabled>Next Page</button>
-          <a id="preview-fallback" target="_blank" rel="noopener" hidden>Open PDF in a New Tab</a>
+          <button id="preview-next" class="btn btn-secondary" type="button" disabled data-i18n="ui.nextPage">Next
+            Page</button>
+          <a id="preview-fallback" target="_blank" rel="noopener" hidden data-i18n="ui.openPDFInNewTab">Open PDF in a
+            New Tab</a>
         </div>
         <div id="preview-stage" class="bg-light border border-top-0 rounded-bottom p-2">
           <canvas id="preview-canvas" class="d-block mx-auto mw-100 border shadow-sm" role="img"
-            aria-label="PDF preview"></canvas>
+            aria-label="PDF preview" data-i18n-aria-label="ui.pdfPreview"></canvas>
         </div>
       </section>
     </section>
@@ -178,12 +209,12 @@
   <dialog id="generation-dialog" class="border rounded shadow p-0" style="width: 560px; max-width: calc(100% - 2rem);"
     aria-labelledby="generation-title">
     <div class="p-4">
-      <h2 id="generation-title" class="h4">Generating Publication</h2>
+      <h2 id="generation-title" class="h4" data-i18n="ui.generatingPublication">Generating Publication</h2>
       <ul id="generation-steps" class="list-unstyled my-3" aria-live="polite"></ul>
       <p id="generation-message" role="status" class="mb-3"></p>
       <div class="d-flex align-items-center justify-content-between border-top pt-3">
         <span id="generation-elapsed" class="small text-secondary"></span>
-        <button id="generation-action" type="button" class="btn btn-secondary">Cancel</button>
+        <button id="generation-action" type="button" class="btn btn-secondary" data-i18n="ui.cancel">Cancel</button>
       </div>
     </div>
   </dialog>
@@ -191,9 +222,10 @@
     style="width: 700px; max-width: calc(100% - 2rem); max-height: 85vh;">
 
     <div class="d-flex align-items-center justify-content-between border-bottom p-3">
-      <h2 id="version-history-title" class="h5 mb-0">Publisher Version History</h2>
+      <h2 id="version-history-title" class="h5 mb-0" data-i18n="ui.publisherVersionHistory">Publisher Version History
+      </h2>
       <form method="dialog">
-        <button class="btn-close" aria-label="Close"></button>
+        <button class="btn-close" aria-label="Close" data-i18n-aria-label="ui.close"></button>
       </form>
     </div>
 
@@ -218,8 +250,10 @@
 
       <h3 class="h5">2.1.0</h3>
       <ul>
-        <li>Introduced a publication progress modal with individual processing stages, completion indicators, and elapsed time.</li>
-        <li>Moved publication layout and document generation into a background Web Worker to improve interface responsiveness.</li>
+        <li>Introduced a publication progress modal with individual processing stages, completion indicators, and
+          elapsed time.</li>
+        <li>Moved publication layout and document generation into a background Web Worker to improve interface
+          responsiveness.</li>
         <li>Added cancellation support during PDF and Word generation.</li>
         <li>Changed document generation to sequential processing to reduce peak memory demand.</li>
         <li>Added progress reporting for marriage and spouse information retrieval.</li>
@@ -230,25 +264,30 @@
       <h3 class="h5">2.0.4</h3>
       <ul>
         <li>Corrected colon indentation and nested list formatting.</li>
-        <li>Expanded the About This Publication section with source and citation guidance, the starting profile URL, and compiler identification.</li>
+        <li>Expanded the About This Publication section with source and citation guidance, the starting profile URL, and
+          compiler identification.</li>
         <li>Improved the About This Publication page layout with full-width content and dynamic bottom alignment.</li>
         <li>Introduced a two-column Index of People with hanging indents and automatic pagination.</li>
-        <li>Standardized source code formatting and added file-level documentation, copyright, and Apache 2.0 license notices to improve readability and maintainability.</li>
+        <li>Standardized source code formatting and added file-level documentation, copyright, and Apache 2.0 license
+          notices to improve readability and maintainability.</li>
       </ul>
 
       <hr>
 
       <h3 class="h5">2.0.3</h3>
       <ul>
-        <li>Improved Ahnentafel handling of pedigree collapse by cross-referencing repeated ancestors rather than duplicating their complete ancestral branches.</li>
-        <li>Corrected excessive memory consumption during Ahnentafel publication generation caused by repeated ancestral branch expansion.</li>
+        <li>Improved Ahnentafel handling of pedigree collapse by cross-referencing repeated ancestors rather than
+          duplicating their complete ancestral branches.</li>
+        <li>Corrected excessive memory consumption during Ahnentafel publication generation caused by repeated ancestral
+          branch expansion.</li>
       </ul>
 
       <hr>
 
       <h3 class="h5">2.0.2</h3>
       <ul>
-        <li>Moved all application JavaScript, stylesheets, fonts, and PDF preview worker resources to the pinned GitHub CDN release to prevent WikiTree Apps Server WAF challenges from interrupting application operation.</li>
+        <li>Moved all application JavaScript, stylesheets, fonts, and PDF preview worker resources to the pinned GitHub
+          CDN release to prevent WikiTree Apps Server WAF challenges from interrupting application operation.</li>
         <li>Extended release integrity verification to all application runtime assets.</li>
       </ul>
 
@@ -256,8 +295,10 @@
 
       <h3 class="h5">2.0.1</h3>
       <ul>
-        <li>Added diagnostic logging for application initialization, profile retrieval, font loading, and publication generation.</li>
-        <li>Added automatic CDN fallback for application scripts that cannot be loaded from the WikiTree Apps Server.</li>
+        <li>Added diagnostic logging for application initialization, profile retrieval, font loading, and publication
+          generation.</li>
+        <li>Added automatic CDN fallback for application scripts that cannot be loaded from the WikiTree Apps Server.
+        </li>
         <li>Added integrity verification for application scripts.</li>
         <li>Automated synchronization of the application version number and version history during releases.</li>
       </ul>
@@ -266,7 +307,8 @@
 
       <h3 class="h5">2.0.0</h3>
       <ul>
-        <li>Added an option to include actual WikiTree profile biographies and sources instead of generated genealogical summaries.</li>
+        <li>Added an option to include actual WikiTree profile biographies and sources instead of generated genealogical
+          summaries.</li>
         <li>Added support for biography images, captions, tables, hyperlinks, and inline citations.</li>
         <li>Updated profile inclusion to respect the authenticated member&#39;s WikiTree access permissions.</li>
         <li>Removed application-imposed profile count and processing time limits.</li>
@@ -283,21 +325,25 @@
         <li>Improved decorative line rendering in Word documents.</li>
         <li>Improved pagination handling for person headings.</li>
         <li>Removed the automatic field-update prompt when opening Word documents.</li>
-        <li>Added a Parent Relationships option for ancestor publications to follow biological parents (the default) or primary parents.</li>
+        <li>Added a Parent Relationships option for ancestor publications to follow biological parents (the default) or
+          primary parents.</li>
       </ul>
 
       <hr>
 
       <h3 class="h5">1.5.0</h3>
       <ul>
-        <li>Added Serif (Traditional) and Sans-serif (Modern) font choices. Fixed a font-registration error that could prevent serif PDFs from generating.</li>
+        <li>Added Serif (Traditional) and Sans-serif (Modern) font choices. Fixed a font-registration error that could
+          prevent serif PDFs from generating.</li>
       </ul>
 
       <hr>
 
-      <h3 class="h5">1.4.4 <a href="https://www.wikitree.com/g2g/2115066" target="_blank" rel="noopener noreferrer">G2G Announcement</a></h3>
+      <h3 class="h5">1.4.4 <a href="https://www.wikitree.com/g2g/2115066" target="_blank" rel="noopener noreferrer">G2G
+          Announcement</a></h3>
       <ul>
-        <li>Replaced the minified bundle with HTML, separate JavaScript files, and a vendor folder (modules were being trapped by WAF).</li>
+        <li>Replaced the minified bundle with HTML, separate JavaScript files, and a vendor folder (modules were being
+          trapped by WAF).</li>
         <li>Deferred PDF and Word libraries until book generation and the preview library until needed.</li>
       </ul>
 
@@ -305,45 +351,53 @@
 
       <h3 class="h5">1.4.3</h3>
       <ul>
-        <li>Made the login button available without waiting for the book tools. Added explicit errors for failed sign-in checks and book tools that could not load.</li>
+        <li>Made the login button available without waiting for the book tools. Added explicit errors for failed sign-in
+          checks and book tools that could not load.</li>
       </ul>
 
       <hr>
 
       <h3 class="h5">1.4.2</h3>
       <ul>
-        <li>Started each generation heading on a new page in Register and Modified Register books. Children listed only with their parents stayed there, without extra blank pages.</li>
+        <li>Started each generation heading on a new page in Register and Modified Register books. Children listed only
+          with their parents stayed there, without extra blank pages.</li>
       </ul>
 
       <hr>
 
       <h3 class="h5">1.4.1</h3>
       <ul>
-        <li>Fixed the contents in Register and Modified Register books when the final generation appeared only in its parents&#39; child lists. The contents now point to the page where those children first appear.</li>
+        <li>Fixed the contents in Register and Modified Register books when the final generation appeared only in its
+          parents&#39; child lists. The contents now point to the page where those children first appear.</li>
       </ul>
 
       <hr>
 
       <h3 class="h5">1.4.0</h3>
       <ul>
-        <li>Replaced large WikiTree API requests with smaller batches. Removed the fixed generation cap: leave the field blank for all available generations.</li>
-        <li>Added cancellation and clear errors for books that exceed export limits, rather than producing a partial book.</li>
+        <li>Replaced large WikiTree API requests with smaller batches. Removed the fixed generation cap: leave the field
+          blank for all available generations.</li>
+        <li>Added cancellation and clear errors for books that exceed export limits, rather than producing a partial
+          book.</li>
       </ul>
 
       <hr>
 
       <h3 class="h5">1.3.0</h3>
       <ul>
-        <li>Replaced the living-profile checkbox with a privacy notice. Books use information available to the signed-in WikiTree API session, with Unlisted profiles excluded.</li>
+        <li>Replaced the living-profile checkbox with a privacy notice. Books use information available to the signed-in
+          WikiTree API session, with Unlisted profiles excluded.</li>
       </ul>
 
       <hr>
 
       <h3 class="h5">1.2.0</h3>
       <ul>
-        <li>Redesigned the cover and added a bottom-aligned publication notice, book-title footers, and page numbering that starts with the genealogy pages.</li>
+        <li>Redesigned the cover and added a bottom-aligned publication notice, book-title footers, and page numbering
+          that starts with the genealogy pages.</li>
         <li>Added format-specific contents, a List of Charts, and an Index of People.</li>
-        <li>Revised the NEHGS Register layout with family sketches, small-cap names, superscript lineage, and separate columns for child numbers.</li>
+        <li>Revised the NEHGS Register layout with family sketches, small-cap names, superscript lineage, and separate
+          columns for child numbers.</li>
       </ul>
 
       <hr>
@@ -358,7 +412,8 @@
 
       <h3 class="h5">1.0.0</h3>
       <ul>
-        <li>First Publisher build. Generate a print-ready PDF or editable Word book from an ancestor or descendant branch using signed-in WikiTree account.</li>
+        <li>First Publisher build. Generate a print-ready PDF or editable Word book from an ancestor or descendant
+          branch using signed-in WikiTree account.</li>
         <li>Included Ahnentafel, Pedigree, Register (NEHGS), Modified Register (NGSQ), Henry, and d&#39;Aboville.</li>
       </ul>
       <!-- VERSION-HISTORY-END -->
@@ -366,26 +421,42 @@
 
     <div class="border-top p-3 text-end">
       <form method="dialog">
-        <button class="btn btn-secondary">Close</button>
+        <button class="btn btn-secondary" data-i18n="ui.close">Close</button>
       </form>
     </div>
 
   </dialog>
   <noscript>
-    <p class="container">JavaScript is required to generate a book.</p>
+    <p class="container" data-i18n="ui.javascriptRequired">JavaScript is required to generate a book.</p>
   </noscript>
   <script>
     (async function () {
       'use strict';
+
+      const t = (key, fallback, params = {}) => {
+        const text = typeof window.PublisherI18n?.t === 'function'
+          ? window.PublisherI18n.t(key, params, fallback)
+          : fallback;
+
+        return (typeof text === 'string' && text !== key ? text : fallback)
+          .replace(/\{(\w+)\}/g, (match, name) =>
+            Object.prototype.hasOwnProperty.call(params, name)
+              ? String(params[name])
+              : match
+          );
+      };
 
       const signIn = document.getElementById('sign-in');
       const account = document.getElementById('account');
       const startupError = document.getElementById('startup-error');
 
       signIn.hidden = true;
-      account.textContent = 'Loading Publisher...';
+      account.textContent = t(
+        'ui.loadingPublisher',
+        'Loading Publisher...'
+      );
 
-      const cdnBase = 'https://cdn.jsdelivr.net/gh/harrislineage/WikiTree-Publisher@eecdbac4ecd9c93e8d0b7087a5afdce8092f449e';
+      const cdnBase = 'https://cdn.jsdelivr.net/gh/harrislineage/WikiTree-Publisher@17d912b458af07fb69c421bdd49ac66ffea4f182';
 
       window.PublisherAssets = Object.freeze({
         base: cdnBase,
@@ -436,67 +507,71 @@
 
       diagnostic('startup_started');
       const scripts = [
-  {
-    "path": "vendor/pdfmake.js",
-    "integrity": "sha384-qb9zGSCyZbq6uQPR6nVamzjEHL4dslOoJTxUL3Ti0EbyK5/FMP6CqpVbnWXnRBPv"
-  },
-  {
-    "path": "vendor/docx.js",
-    "integrity": "sha384-D3FLbleEyGZ6Qi3Z7BpduiWIc58TUsY4oPB2wh5C/2hP6JSxRn7TSe3nT5EsKa2U"
-  },
-  {
-    "path": "vendor/pdfjs.js",
-    "integrity": "sha384-jFR6rJ2lCBvIwMES3rAgwjo4cnACNPQ4rqfmnZIFEzUr3c7O/rvi46bCaCABxUCX"
-  },
-  {
-    "path": "js/fonts.js",
-    "integrity": "sha384-3M0g6qF5Ug7jpVMJhIwGMHpky3AJw9PqL3aVPMph9lpojpptPYmXxNwwreVzGEhb"
-  },
-  {
-    "path": "js/font-picker.js",
-    "integrity": "sha384-wVBNE4xrD5o3DziQ0KiLDKUIi0c9g3fbHIwpRkjKjnwoi8KNJeWe2pIOWHAN3eT0"
-  },
-  {
-    "path": "js/book-layout.js",
-    "integrity": "sha384-LZiWtRdT3pf+UTuSx9Ln3EM5+dnhfH3jXCyPkHa3GIXKLHNy015w0IJq2dDzOLOI"
-  },
-  {
-    "path": "js/pdf-output.js",
-    "integrity": "sha384-7Y25x/H7oPByPaPHvoy/5Sj4mXfnrORDQSjOAsNrprtgkeBxrpydOWKVASZPuWo9"
-  },
-  {
-    "path": "js/word-output.js",
-    "integrity": "sha384-p2VVw13gwiyeCzqj2mwVt6KgB1dNoJqyFEYs6rI5COPKGhQdgwtIJXtZwvFXdETz"
-  },
-  {
-    "path": "js/export.js",
-    "integrity": "sha384-RW8LeuOT8InVe6A1I+9FIivfmBGCl6a1ctCsWwrv3WB/q/R/5y9N9a/7kwdWpchP"
-  },
-  {
-    "path": "js/api.js",
-    "integrity": "sha384-lV1h/qFdTLhY4VbyFXEcvCHfLbjchZ11KxK5q6Eg9iFsYeI+qta/RBEZaf+D5Z7b"
-  },
-  {
-    "path": "js/biography.js",
-    "integrity": "sha384-bSexX36dzEAZwCWB+sLB7iZ9ttDLU2He87nSh162uxslIB6f2vUUtWEZFNR3FDHN"
-  },
-  {
-    "path": "js/book.js",
-    "integrity": "sha384-AYQZScqzdpk7zpCTFlkTGDFDKD85Im3399ROzzhTmZn6wNyLH4ZNgGQUXw5fTvjO"
-  },
-  {
-    "path": "js/preview.js",
-    "integrity": "sha384-86U4cMI2O8r4rLsaqyvMU5pojpSuK91/5LUAKNJwdbLX4T6DAaiNafUiuX5LoC2J"
-  },
-  {
-    "path": "js/main.js",
-    "integrity": "sha384-DQsULK53bv2nTwDNahUvz/ZYfY6424vubXknivRwRTyPEAfh2qRsaltmrN0jedTi"
-  },
-  {
-    "path": "js/startup.js",
-    "integrity": "sha384-K/o+c7sLqkWrJ6Nkgx4WKZ7aL+IMrhlAh6OEJl3K31tGInp83v7UL/GI5Us1hh5S"
-  }
-];
+        {
+          "path": "js/i18n.js",
+          "integrity": ""
+        },
+        {
+          "path": "vendor/pdfmake.js",
+          "integrity": "sha384-qb9zGSCyZbq6uQPR6nVamzjEHL4dslOoJTxUL3Ti0EbyK5/FMP6CqpVbnWXnRBPv"
+        },
+        {
+          "path": "vendor/docx.js",
+          "integrity": "sha384-D3FLbleEyGZ6Qi3Z7BpduiWIc58TUsY4oPB2wh5C/2hP6JSxRn7TSe3nT5EsKa2U"
+        },
+        {
+          "path": "vendor/pdfjs.js",
+          "integrity": "sha384-jFR6rJ2lCBvIwMES3rAgwjo4cnACNPQ4rqfmnZIFEzUr3c7O/rvi46bCaCABxUCX"
+        },
+        {
+          "path": "js/fonts.js",
+          "integrity": "sha384-3M0g6qF5Ug7jpVMJhIwGMHpky3AJw9PqL3aVPMph9lpojpptPYmXxNwwreVzGEhb"
+        },
+        {
+          "path": "js/font-picker.js",
+          "integrity": "sha384-wVBNE4xrD5o3DziQ0KiLDKUIi0c9g3fbHIwpRkjKjnwoi8KNJeWe2pIOWHAN3eT0"
+        },
+        {
+          "path": "js/book-layout.js",
+          "integrity": "sha384-LZiWtRdT3pf+UTuSx9Ln3EM5+dnhfH3jXCyPkHa3GIXKLHNy015w0IJq2dDzOLOI"
+        },
+        {
+          "path": "js/pdf-output.js",
+          "integrity": "sha384-7Y25x/H7oPByPaPHvoy/5Sj4mXfnrORDQSjOAsNrprtgkeBxrpydOWKVASZPuWo9"
+        },
+        {
+          "path": "js/word-output.js",
+          "integrity": "sha384-p2VVw13gwiyeCzqj2mwVt6KgB1dNoJqyFEYs6rI5COPKGhQdgwtIJXtZwvFXdETz"
+        },
+        {
+          "path": "js/export.js",
+          "integrity": "sha384-RW8LeuOT8InVe6A1I+9FIivfmBGCl6a1ctCsWwrv3WB/q/R/5y9N9a/7kwdWpchP"
+        },
+        {
+          "path": "js/api.js",
+          "integrity": "sha384-lV1h/qFdTLhY4VbyFXEcvCHfLbjchZ11KxK5q6Eg9iFsYeI+qta/RBEZaf+D5Z7b"
+        },
+        {
+          "path": "js/biography.js",
+          "integrity": "sha384-bSexX36dzEAZwCWB+sLB7iZ9ttDLU2He87nSh162uxslIB6f2vUUtWEZFNR3FDHN"
+        },
+        {
+          "path": "js/book.js",
+          "integrity": "sha384-AYQZScqzdpk7zpCTFlkTGDFDKD85Im3399ROzzhTmZn6wNyLH4ZNgGQUXw5fTvjO"
+        },
+        {
+          "path": "js/preview.js",
+          "integrity": "sha384-86U4cMI2O8r4rLsaqyvMU5pojpSuK91/5LUAKNJwdbLX4T6DAaiNafUiuX5LoC2J"
+        },
+        {
+          "path": "js/main.js",
+          "integrity": "sha384-DQsULK53bv2nTwDNahUvz/ZYfY6424vubXknivRwRTyPEAfh2qRsaltmrN0jedTi"
+        },
+        {
+          "path": "js/startup.js",
+          "integrity": "sha384-K/o+c7sLqkWrJ6Nkgx4WKZ7aL+IMrhlAh6OEJl3K31tGInp83v7UL/GI5Us1hh5S"
+        }
+      ];
 
       window.PublisherScriptManifest = Object.freeze(scripts.map(entry => Object.freeze({ ...entry })));
 
@@ -505,7 +580,10 @@
           const script = document.createElement('script');
 
           script.async = false;
-          script.integrity = entry.integrity;
+          if (entry.integrity) {
+            script.integrity = entry.integrity;
+          }
+
           script.crossOrigin = 'anonymous';
 
           script.onload = () => {
@@ -572,6 +650,14 @@
         for (const entry of scripts) {
           current = entry.path;
           await loadScript(entry);
+
+          if (entry.path === 'js/i18n.js') {
+            current = 'locales/locales.json';
+
+            await window.PublisherI18n.init({
+              baseUrl: cdnBase
+            });
+          }
         }
 
         if (window.PublisherStartupReady !== true) {
@@ -587,11 +673,16 @@
         });
 
         signIn.hidden = true;
-        account.textContent = 'Publisher could not initialize.';
+        account.textContent = t(
+          'ui.initializationFailed',
+          'Publisher could not initialize.'
+        );
 
-        startupError.textContent =
-          'Publisher could not load ' + current +
-          '. Please reload the page to try again.';
+        startupError.textContent = t(
+          'ui.resourceLoadFailed',
+          'Publisher could not load {resource}. Please reload the page to try again.',
+          { resource: current }
+        );
 
         startupError.hidden = false;
 
