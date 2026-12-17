@@ -11,6 +11,8 @@
 (function () {
   'use strict';
 
+  const t = (key, fallback, params = {}) => window.PublisherI18n?.t(key, params, fallback) ?? fallback.replace(/\{(\w+)\}/g, (match, name) => params[name] ?? match);
+
   const fonts = window.PublisherFonts;
   const select = document.getElementById('publication-font');
 
@@ -39,13 +41,13 @@
   trigger.setAttribute('aria-haspopup', 'listbox');
   trigger.setAttribute('aria-expanded', 'false');
   trigger.setAttribute('aria-controls', 'publication-font-menu');
-  trigger.setAttribute('aria-label', 'Publication Font');
+  trigger.setAttribute('aria-label', t('ui.publicationFont', 'Publication Font'));
 
   const menu = document.createElement('div');
   menu.id = 'publication-font-menu';
   menu.className = 'font-menu';
   menu.setAttribute('role', 'listbox');
-  menu.setAttribute('aria-label', 'Publication Font');
+  menu.setAttribute('aria-label', t('ui.publicationFont', 'Publication Font'));
   menu.hidden = true;
 
   const options = [];
@@ -62,7 +64,9 @@
     trigger.textContent = family.name;
     trigger.setAttribute(
       'aria-label',
-      'Publication Font: ' + family.name
+      t('fontPicker.selectedFont', 'Publication Font: {name}', {
+        name: family.name
+      })
     );
 
     applyFont(trigger, family);
@@ -102,16 +106,20 @@
   }
 
   for (const type of ['serif', 'sans']) {
+    const groupLabel = type === 'serif' ?
+      t('fontPicker.serif', 'Serif') :
+      t('fontPicker.sansSerif', 'Sans-serif');
+
     const group = document.createElement('div');
     group.setAttribute('role', 'group');
     group.setAttribute(
       'aria-label',
-      type === 'serif' ? 'Serif' : 'Sans-serif'
+      groupLabel
     );
 
     const heading = document.createElement('div');
     heading.className = 'font-group';
-    heading.textContent = type === 'serif' ? 'Serif' : 'Sans-serif';
+    heading.textContent = groupLabel;
     heading.setAttribute('aria-hidden', 'true');
 
     group.appendChild(heading);

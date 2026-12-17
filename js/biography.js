@@ -491,8 +491,8 @@
         onProgress(
           completed,
           total,
-          'Preparing biography images (' +
-          completed + ' of ' + total + ')...'
+          window.PublisherI18n?.t('biography.preparingImages', { completed, total }, 'Preparing biography images ({completed} of {total})...') ??
+          ('Preparing biography images (' + completed + ' of ' + total + ')...')
         );
       }
 

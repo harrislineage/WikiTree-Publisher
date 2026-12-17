@@ -12,6 +12,8 @@
 
 const preview = (() => {
 
+  const t = (key, fallback, params = {}) => window.PublisherI18n?.t('preview.' + key, params, fallback) ?? fallback.replace(/\{(\w+)\}/g, (match, name) => params[name] ?? match);
+
   // PDF.js is loaded only to preview a successfully exported PDF.
   let previewLibrary;
 
@@ -77,15 +79,21 @@ const preview = (() => {
       canvas.height = sheet.height;
       canvas.style.width = cssWidth + 'px';
       canvas.getContext('2d').drawImage(sheet, 0, 0);
-      canvas.setAttribute('aria-label', 'PDF preview, page ' + chosen + ' of ' + document.numPages);
-      status.textContent = 'Page ' + chosen + ' of ' + document.numPages;
+      canvas.setAttribute('aria-label', t('pageAriaLabel', 'PDF preview, page {page} of {total}', {
+        page: chosen,
+        total: document.numPages
+      }));
+      status.textContent = t('pageStatus', 'Page {page} of {total}', {
+        page: chosen,
+        total: document.numPages
+      });
       previous.disabled = chosen === 1;
       next.disabled = chosen === document.numPages;
     };
 
     function showFallback() {
       if (pane.hidden) return;
-      status.textContent = 'PDF preview unavailable';
+      status.textContent = t('unavailable', 'PDF preview unavailable');
       fallback.hidden = false;
       previous.disabled = true;
       next.disabled = true;
@@ -94,7 +102,9 @@ const preview = (() => {
     const step = amount => {
       if (!document) return;
       pageNo = Math.max(1, Math.min(document.numPages, pageNo + amount));
-      status.textContent = 'Loading page ' + pageNo + '…';
+      status.textContent = t('loadingPage', 'Loading page {page}…', {
+        page: pageNo
+      });
       previous.disabled = true;
       next.disabled = true;
       render().catch(showFallback);
@@ -129,7 +139,7 @@ const preview = (() => {
       pageNo = 1;
       canvas.hidden = false;
       fallback.href = url;
-      status.textContent = 'Loading PDF preview…';
+      status.textContent = t('loadingPreview', 'Loading PDF preview…');
       try {
         const {
           getDocument

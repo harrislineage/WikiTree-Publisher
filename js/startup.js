@@ -20,6 +20,8 @@
     startPublisher
   } = main;
 
+  const t = (key, fallback, params = {}) => window.PublisherI18n?.t(key, params, fallback) ?? fallback.replace(/\{(\w+)\}/g, (match, name) => params[name] ?? match);
+
   const byId = id => document.getElementById(id);
   const account = byId('account');
   const signIn = byId('sign-in');
@@ -61,8 +63,10 @@
 
   function renderSession(session) {
     account.textContent = session ?
-      'Signed in as ' + session.name + '.' :
-      'Log in to use the profiles your WikiTree account can access.';
+      t('startup.signedInAs', 'Signed in as {name}.', {
+        name: session.name
+      }) :
+      t('ui.signInPrompt', 'Log in to use the profiles your WikiTree account can access.');
 
     signIn.hidden = Boolean(session);
     signOut.hidden = !session;
@@ -79,7 +83,7 @@
 
     signingOut = true;
     message('');
-    account.textContent = 'Signing out\u2026';
+    account.textContent = t('startup.signingOut', 'Signing out\u2026');
 
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), 15000);
@@ -101,7 +105,7 @@
 
     } catch (error) {
       renderSession(readSession());
-      message('Could not complete WikiTree logout. Please try again.');
+      message(t('startup.logoutFailed', 'Could not complete WikiTree logout. Please try again.'));
       console.error('Publisher logout failed:', error);
 
     } finally {
@@ -123,8 +127,8 @@
     }
 
     account.textContent = authcode ?
-      'Confirming WikiTree sign-in\u2026' :
-      'Checking WikiTree sign-in\u2026';
+      t('startup.confirmingSignIn', 'Confirming WikiTree sign-in\u2026') :
+      t('startup.checkingSignIn', 'Checking WikiTree sign-in\u2026');
 
     signIn.hidden = true;
 
@@ -140,7 +144,7 @@
         );
 
         if (!result) {
-          message('WikiTree could not confirm this sign-in. Please log in again.');
+          message(t('startup.signInNotConfirmed', 'WikiTree could not confirm this sign-in. Please log in again.'));
         }
 
         return result;
@@ -168,7 +172,9 @@
     } catch (error) {
       console.error('Publisher authentication failed:', error);
       renderSession(null);
-      message('Could not check WikiTree sign-in: ' + error.message + '. Reload to retry.');
+      message(t('startup.authenticationFailed', 'Could not check WikiTree sign-in: {error}. Reload to retry.', {
+        error: error.message
+      }));
       return;
     }
 
@@ -177,7 +183,7 @@
 
     if (!session) return;
 
-    byId('status').textContent = 'Opening the book form\u2026';
+    byId('status').textContent = t('startup.openingBookForm', 'Opening the book form\u2026');
 
     try {
       startPublisher(session, () => {
@@ -187,7 +193,9 @@
 
     } catch (error) {
       console.error('Publisher form startup failed:', error);
-      message('Book form initialization failed: ' + error.message);
+      message(t('startup.formInitializationFailed', 'Book form initialization failed: {error}', {
+        error: error.message
+      }));
 
     } finally {
       byId('status').textContent = '';
