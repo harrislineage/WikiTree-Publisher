@@ -1,5 +1,9 @@
 # WikiTree Publisher
 
+## 2.3.0
+
+- Added multilingual support for the Publisher interface and generated publication content.
+
 ## 2.2.1
 
 - Enhanced pedigree charts with marriage dates and separate lines for birth, marriage, and death dates.

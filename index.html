@@ -48,7 +48,7 @@
               <button type="button" class="btn btn-link btn-sm p-0 text-secondary"
                 onclick="document.getElementById('version-history').showModal()"
                 aria-label="View Publisher version history" data-i18n-aria-label="ui.viewVersionHistory">
-                <!-- VERSION-NUMBER-START -->v2.2.1 (STAGING)<!-- VERSION-NUMBER-END -->
+                <!-- VERSION-NUMBER-START -->v2.3.0<!-- VERSION-NUMBER-END -->
               </button>
             </div>
             <p class="mb-0" data-i18n="ui.appDescription">Turn a branch of the shared tree into a family book you can
@@ -57,7 +57,7 @@
         </div>
 
         <div class="dropdown flex-shrink-0">
-          <button class="btn btn-sm btn-primary dropdown-toggle d-flex align-items-center gap-2" type="button"
+          <button class="btn btn-sm btn-secondary dropdown-toggle d-flex align-items-center gap-2" type="button"
             id="publisher-language-button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Select language" data-i18n-aria-label="ui.selectLanguage">
             <span id="publisher-language-flag" aria-hidden="true">🇺🇸</span>
             <span id="publisher-language-name">English</span>
@@ -178,13 +178,13 @@
         </div>
       </aside>
     </div>
-    <section id="result" class="mt-4 border rounded p-3 p-md-4" aria-labelledby="result-title" hidden>
-      <header class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-3">
-        <div>
+    <section id="result" class="mt-4 border rounded" aria-labelledby="result-title" hidden>
+      <header class="d-flex flex-wrap justify-content-between align-items-start gap-3">
+        <div class="ms-4">
           <h2 id="result-title" tabindex="-1"></h2>
         </div>
-        <div class="d-flex align-items-start flex-wrap gap-2">
-          <a id="pdf-download" class="btn btn-primary" data-i18n="ui.downloadPDF">Download PDF</a>
+        <div class="d-flex align-items-start flex-wrap gap-2 me-4">
+          <a id="pdf-download" class="btn btn-secondary" data-i18n="ui.downloadPDF">Download PDF</a>
           <a id="word-download" class="btn btn-secondary" data-i18n="ui.downloadWord">Download Word</a>
         </div>
       </header>
@@ -231,6 +231,13 @@
 
     <div class="p-4 overflow-auto" style="max-height: 65vh;">
       <!-- VERSION-HISTORY-START -->
+      <h3 class="h5">2.3.0</h3>
+      <ul>
+        <li>Added multilingual support for the Publisher interface and generated publication content.</li>
+      </ul>
+
+      <hr>
+
       <h3 class="h5">2.2.1</h3>
       <ul>
         <li>Enhanced pedigree charts with marriage dates and separate lines for birth, marriage, and death dates.</li>
@@ -433,7 +440,7 @@
         'Loading Publisher...'
       );
 
-      const cdnBase = 'https://cdn.jsdelivr.net/gh/harrislineage/WikiTree-Publisher@a2d7fe996298b03110174fd121e9057689d18e6f';
+      const cdnBase = 'https://cdn.jsdelivr.net/gh/harrislineage/WikiTree-Publisher@28aa758967c44331197429bf31777c31cfa698be';
 
       window.PublisherAssets = Object.freeze({
         base: cdnBase,
