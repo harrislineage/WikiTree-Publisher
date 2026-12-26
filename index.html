@@ -48,7 +48,7 @@
               <button type="button" class="btn btn-link btn-sm p-0 text-secondary"
                 onclick="document.getElementById('version-history').showModal()"
                 aria-label="View Publisher version history" data-i18n-aria-label="ui.viewVersionHistory">
-                <!-- VERSION-NUMBER-START -->v2.3.0<!-- VERSION-NUMBER-END -->
+                <!-- VERSION-NUMBER-START -->v2.3.1 (STAGING)<!-- VERSION-NUMBER-END -->
               </button>
             </div>
             <p class="mb-0" data-i18n="ui.appDescription">Turn a branch of the shared tree into a family book you can
@@ -231,6 +231,13 @@
 
     <div class="p-4 overflow-auto" style="max-height: 65vh;">
       <!-- VERSION-HISTORY-START -->
+      <h3 class="h5">2.3.1</h3>
+      <ul>
+        <li>Added fallback handling for browser font registration and image text wrapping failures.</li>
+      </ul>
+
+      <hr>
+
       <h3 class="h5">2.3.0</h3>
       <ul>
         <li>Added multilingual support for the Publisher interface and generated publication content.</li>
@@ -440,7 +447,7 @@
         'Loading Publisher...'
       );
 
-      const cdnBase = 'https://cdn.jsdelivr.net/gh/harrislineage/WikiTree-Publisher@28aa758967c44331197429bf31777c31cfa698be';
+      const cdnBase = 'https://cdn.jsdelivr.net/gh/harrislineage/WikiTree-Publisher@993040b4d39607531f28fea6296a0b6f44aae744';
 
       window.PublisherAssets = Object.freeze({
         base: cdnBase,
@@ -517,7 +524,7 @@
   },
   {
     "path": "js/book-layout.js",
-    "integrity": "sha384-ekk8j9XILtyBffj9dzXhKCgRog6tJ9IohtorP1Zv9PZeKJXOR8u1uMMn2UdkqpoV"
+    "integrity": "sha384-wtCxgiqPX9YO7VkDOKO+VntMaBpZUeu47rJ9IhWpUUrHgHUdUUlWpryg6X3+vgJY"
   },
   {
     "path": "js/pdf-output.js",
@@ -529,7 +536,7 @@
   },
   {
     "path": "js/export.js",
-    "integrity": "sha384-DWjIMW8FgQs1Kq4aKYkTmtwZF0fdPsFg9DwXzkxR5dElVDu7X3GL2qW9IHSptcGh"
+    "integrity": "sha384-xwCYNsdikZAZy2N5Sjaohj1FlkL4Z/z3JGGCTDL7vn7wQdFjQlZhYt2Zf+11SgIF"
   },
   {
     "path": "js/api.js",
