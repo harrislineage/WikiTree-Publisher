@@ -1,5 +1,10 @@
 # WikiTree Publisher
 
+## 2.3.1
+
+- Added fallback handling for browser font registration and image text wrapping failures.
+- Added French and Swedish language support.
+
 ## 2.3.0
 
 - Added multilingual support for the Publisher interface and generated publication content.

@@ -320,9 +320,21 @@
     const gap = 12;
     const textWidth = 504 - imageWidth - gap;
 
-    const context = (typeof document === 'undefined'
-      ? new OffscreenCanvas(1, 1)
-      : document.createElement('canvas')).getContext('2d');
+    let context;
+
+    try {
+      if (typeof document === 'undefined') {
+        if (!window.PublisherImageFlowEnabled) return null;
+
+        context = new OffscreenCanvas(1, 1).getContext('2d');
+      } else {
+        context = document.createElement('canvas').getContext('2d');
+      }
+    } catch (_) {
+      return null;
+    }
+
+    if (!context) return null;
 
     function estimateHeight(block, width) {
       const style = bookStyles[block.style] || bookStyles.body;

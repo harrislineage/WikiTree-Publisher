@@ -102,14 +102,39 @@
         }
         progress('fonts');
         // Register the selected typeface for OffscreenCanvas image-flow measurement.
-        if (book.content === 'biographies') {
-          const fonts = self.PublisherFonts;
-          for (const [style] of Object.entries(fonts.styles)) {
-            const face = new FontFace(fonts.pdfName(book.font), 'url(' + fonts.path(book.font, style) + ')', {
-              weight: /bold/.test(style) ? 'bold' : 'normal',
-              style: /italics/.test(style) ? 'italic' : 'normal'
+        self.PublisherImageFlowEnabled = false;
+
+        if (
+          book.content === 'biographies' &&
+          typeof FontFace === 'function' &&
+          typeof self.fonts?.add === 'function' &&
+          typeof OffscreenCanvas === 'function'
+        ) {
+          try {
+            const fonts = self.PublisherFonts;
+
+            for (const style of Object.keys(fonts.styles)) {
+              const face = new FontFace(
+                fonts.pdfName(book.font),
+                'url(' + fonts.path(book.font, style) + ')',
+                {
+                  weight: /bold/.test(style) ? 'bold' : 'normal',
+                  style: /italics/.test(style) ? 'italic' : 'normal'
+                }
+              );
+
+              self.fonts.add(await face.load());
+            }
+
+            self.PublisherImageFlowEnabled = true;
+          } catch (error) {
+            send('diagnostic', {
+              event: 'image_flow_disabled',
+              details: {
+                stage: 'fonts',
+                errorName: error?.name || 'UnknownError'
+              }
             });
-            self.fonts.add(await face.load());
           }
         }
         send('diagnostic', { event: 'stage_started', details: { stage: 'layout' } });
