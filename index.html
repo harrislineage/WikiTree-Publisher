@@ -48,7 +48,7 @@
               <button type="button" class="btn btn-link btn-sm p-0 text-secondary"
                 onclick="document.getElementById('version-history').showModal()"
                 aria-label="View Publisher version history" data-i18n-aria-label="ui.viewVersionHistory">
-                <!-- VERSION-NUMBER-START -->v2.3.1<!-- VERSION-NUMBER-END -->
+                <!-- VERSION-NUMBER-START -->v2.3.2<!-- VERSION-NUMBER-END -->
               </button>
             </div>
             <p class="mb-0" data-i18n="ui.appDescription">Turn a branch of the shared tree into a family book you can
@@ -231,6 +231,13 @@
 
     <div class="p-4 overflow-auto" style="max-height: 65vh;">
       <!-- VERSION-HISTORY-START -->
+      <h3 class="h5">2.3.2</h3>
+      <ul>
+        <li>Corrected mapped date status values (about, before, etc.)</li>
+      </ul>
+
+      <hr>
+
       <h3 class="h5">2.3.1</h3>
       <ul>
         <li>Added fallback handling for browser font registration and image text wrapping failures.</li>
@@ -448,7 +455,7 @@
         'Loading Publisher...'
       );
 
-      const cdnBase = 'https://cdn.jsdelivr.net/gh/harrislineage/WikiTree-Publisher@a6e4a242795da73c94b6dd16d8db83dc5b1ff428';
+      const cdnBase = 'https://cdn.jsdelivr.net/gh/harrislineage/WikiTree-Publisher@7948f403dc50d5069432b1e72939688a6ba614fd';
 
       window.PublisherAssets = Object.freeze({
         base: cdnBase,
@@ -549,7 +556,7 @@
   },
   {
     "path": "js/book.js",
-    "integrity": "sha384-ztPkAyd69N7snF6ddZA2wqHrVc/IMSk9+Elp8djxxhNhiQp7RST4jiBLrPTY1co3"
+    "integrity": "sha384-+J1RBQSk3UVD34oc9nZ+7l/2+p0gJGWIV9x7+StLmaPdoR+etg2hgfyeDx06hYYj"
   },
   {
     "path": "js/preview.js",
