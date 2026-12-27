@@ -1,5 +1,9 @@
 # WikiTree Publisher
 
+## 2.3.2
+
+- Corrected mapped date status values (about, before, etc.)
+
 ## 2.3.1
 
 - Added fallback handling for browser font registration and image text wrapping failures.

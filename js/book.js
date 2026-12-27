@@ -96,15 +96,13 @@ const book = (() => {
     let value = hasDay ?
       t('dateFull', '{day} {month} {year}', { day, month, year }) :
       month ?
-      t('dateMonthYear', '{month} {year}', { month, year }) :
-      year;
+        t('dateMonthYear', '{month} {year}', { month, year }) :
+        year;
 
     const qualifiers = {
-      about: ['dateAbout', 'about {date}'],
+      guess: ['dateAbout', 'about {date}'],
       before: ['dateBefore', 'before {date}'],
-      after: ['dateAfter', 'after {date}'],
-      guess: ['dateProbably', 'probably {date}'],
-      uncertain: ['datePossibly', 'possibly {date}']
+      after: ['dateAfter', 'after {date}']
     };
 
     const qualifier = qualifiers[val(qual).toLowerCase()];
@@ -791,7 +789,7 @@ const book = (() => {
             const marriageDate = date(
               relation?.MarriageDate ?? relation?.marriage_date,
               relation?.DataStatus?.MarriageDate ??
-                relation?.data_status?.marriage_date
+              relation?.data_status?.marriage_date
             );
 
             if (marriageDate) return marriageDate;
